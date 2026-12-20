@@ -1,0 +1,8686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#020611">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NOVA // EVENT HORIZON 3.2</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    overscroll-behavior:none;
+    background:#01040e;
+    color:#d9f7ff;
+    font-family:Consolas,monospace;
+    touch-action:none;
+}
+
+canvas{
+    display:block;
+    width:100%;
+    height:100%;
+    touch-action:none;
+}
+
+button{
+    font:inherit;
+    color:inherit;
+    cursor:pointer;
+    touch-action:none;
+}
+
+#hud{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+    overflow:hidden;
+}
+
+#vignette,#speedFX,#damageFX,#plasmaFX{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+}
+
+#vignette{
+    background:radial-gradient(
+        ellipse at center,
+        transparent 44%,
+        #01061216 73%,
+        #00050caa 115%
+    );
+}
+
+#speedFX{
+    opacity:0;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 43%,
+        #124d9a18 69%,
+        #286ac75c 120%
+    );
+}
+
+#damageFX{
+    opacity:0;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 48%,
+        #ff173f80 115%
+    );
+}
+
+#plasmaFX{
+    opacity:0;
+    background:radial-gradient(
+        ellipse at center,
+        transparent 40%,
+        #ff780a25 65%,
+        #ff42059d 115%
+    );
+}
+
+#brand{
+    position:absolute;
+    top:26px;
+    left:30px;
+    font:900 25px Arial;
+    letter-spacing:10px;
+    text-shadow:0 0 20px #00cfff88;
+}
+
+.small{
+    font:10px Consolas,monospace;
+    color:#80b4ce;
+    letter-spacing:2px;
+    margin-top:7px;
+}
+
+#stats{
+    position:absolute;
+    top:25px;
+    right:30px;
+    text-align:right;
+    font-size:11px;
+    letter-spacing:1.7px;
+    color:#a6d7ed;
+    line-height:2;
+}
+
+.panel{
+    position:absolute;
+    bottom:40px;
+    width:255px;
+    padding:16px 19px;
+    border-top:1px solid #71dfff55;
+    background:linear-gradient(
+        100deg,#03182cb3,#03192b0c
+    );
+}
+
+#left{
+    left:30px;
+    border-left:2px solid #69eaff;
+}
+
+#right{
+    right:30px;
+    text-align:right;
+    border-right:2px solid #69eaff;
+    background:linear-gradient(
+        -100deg,#03182cb3,#03192b0c
+    );
+}
+
+.label{
+    font-size:10px;
+    color:#8cbcd5;
+    letter-spacing:2px;
+    margin:5px 0;
+}
+
+.value{
+    font:300 31px Arial;
+    letter-spacing:1px;
+    text-shadow:0 0 15px #00caff77;
+}
+
+.unit{
+    font-size:11px;
+    color:#89cff4;
+}
+
+.bar{
+    height:4px;
+    background:#83dcff22;
+    margin:9px 0;
+    overflow:hidden;
+}
+
+.fill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#286bff,#78ffff);
+    box-shadow:0 0 10px #00cfff;
+}
+
+#weapon{
+    position:absolute;
+    width:230px;
+    left:50%;
+    bottom:55px;
+    transform:translateX(-50%);
+    text-align:center;
+    color:#75ffbb;
+    font-size:11px;
+    letter-spacing:2px;
+}
+
+#heat{
+    background:#48ff9c;
+    width:0%;
+}
+
+#cross{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:32px;
+    height:32px;
+    transform:translate(-50%,-50%);
+    border:1px solid #a0edff8a;
+    border-radius:50%;
+}
+
+#cross:before{
+    content:"";
+    width:4px;
+    height:4px;
+    background:#d9ffff;
+    position:absolute;
+    left:13px;
+    top:13px;
+    border-radius:50%;
+    box-shadow:0 0 10px #00ffff;
+}
+
+#cross:after{
+    content:"";
+    position:absolute;
+    width:56px;
+    height:1px;
+    left:-13px;
+    top:15px;
+    background:linear-gradient(
+        90deg,#8df0ff,
+        transparent 30%,
+        transparent 70%,
+        #8df0ff
+    );
+}
+
+#target{
+    position:absolute;
+    width:21px;
+    height:21px;
+    border:1px solid #80eaffaa;
+    border-radius:4px;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 12px #00cfff30;
+}
+
+#targetLabel{
+    position:absolute;
+    top:27px;
+    left:50%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    color:#b3f6ff;
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-shadow:0 1px 5px #000;
+}
+
+#notice,#warning{
+    position:absolute;
+    width:100%;
+    text-align:center;
+    padding:0 12%;
+    text-shadow:0 0 12px #00cfff77;
+}
+
+#notice{
+    top:18%;
+    font-size:14px;
+    letter-spacing:4px;
+}
+
+#warning{
+    top:24%;
+    font-size:11px;
+    color:#ffb176;
+    letter-spacing:2px;
+}
+
+#hint{
+    position:absolute;
+    bottom:17px;
+    width:100%;
+    text-align:center;
+    color:#9bc8dd90;
+    font-size:10px;
+    letter-spacing:1.5px;
+}
+
+.marker{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    width:31px;
+    height:31px;
+    border:1px solid;
+    border-radius:4px;
+    font-size:9px;
+    text-shadow:0 1px 4px black;
+}
+
+.marker span{
+    position:absolute;
+    top:35px;
+    left:50%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+}
+
+#glass{
+    display:none;
+    position:absolute;
+    inset:0;
+    background:linear-gradient(
+        117deg,
+        transparent 15%,
+        #c1faff0b 33%,
+        transparent 48%,
+        #c1faff08 70%,
+        transparent 85%
+    );
+    box-shadow:inset 0 0 100px #45baff12;
+}
+
+#menu{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:radial-gradient(
+        ellipse at center,
+        #020e2644,
+        #010511e6
+    );
+    backdrop-filter:blur(3px);
+    overflow:auto;
+    padding:15px;
+}
+
+#menu h1{
+    margin:0;
+    font:900 clamp(55px,10vw,135px) Arial;
+    letter-spacing:25px;
+    text-indent:25px;
+    background:linear-gradient(
+        #fff,#b5e8ff 60%,#4070ac
+    );
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 0 25px #008aff77);
+}
+
+.subtitle{
+    color:#a4cee1;
+    font-size:12px;
+    letter-spacing:7px;
+    text-align:center;
+}
+
+#start{
+    background:#08416a70;
+    border:1px solid #7ceaff;
+    padding:17px 43px;
+    margin:28px 0;
+    color:#e0faff;
+    font-size:14px;
+    letter-spacing:4px;
+    box-shadow:0 0 30px #008eff25,
+        inset 0 0 25px #008eff22;
+    transition:.25s;
+}
+
+#start:hover{
+    background:#1b78a9aa;
+    box-shadow:0 0 40px #00cfff50;
+}
+
+#start:disabled{
+    opacity:.5;
+}
+
+#controls{
+    color:#a5c5d9;
+    text-align:center;
+    font-size:12px;
+    line-height:2.15;
+}
+
+#controls b{
+    color:#89eeff;
+}
+
+#version{
+    font-size:10px;
+    letter-spacing:3px;
+    color:#6697b6;
+    margin-top:20px;
+}
+
+#status{
+    max-width:600px;
+    color:#8fd3ef;
+    text-align:center;
+    font-size:11px;
+    line-height:1.7;
+    margin-top:12px;
+}
+
+#dock{
+    display:none;
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:min(510px,88vw);
+    max-height:90vh;
+    overflow:auto;
+    touch-action:pan-y;
+    background:#031423f5;
+    border:1px solid #67e8ff88;
+    padding:25px;
+    z-index:35;
+    box-shadow:0 0 50px #008bff35;
+}
+
+#dock h2{
+    margin:0 0 15px;
+    letter-spacing:5px;
+}
+
+#dock p{
+    font-size:12px;
+    color:#94cbe1;
+}
+
+.upgrade{
+    display:block;
+    width:100%;
+    padding:14px;
+    margin:8px 0;
+    text-align:left;
+    background:#07304d85;
+    border:1px solid #73dfff48;
+    font-size:12px;
+}
+
+#undock{
+    margin-top:12px;
+    padding:12px;
+    background:#104a6888;
+    border:1px solid #78dfff;
+}
+
+#mobile,#touchArea,#rotate{
+    display:none;
+}
+
+body.mobile #mobile{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:15;
+    pointer-events:none;
+}
+
+body.mobile #touchArea{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:10;
+    touch-action:none;
+}
+
+body.paused #mobile,
+body.paused #touchArea{
+    display:none;
+}
+
+.mb{
+    position:absolute;
+    min-width:44px;
+    min-height:44px;
+    padding:4px;
+    color:#ceefff;
+    background:#04243b82;
+    border:1px solid #82eaff69;
+    border-radius:13px;
+    pointer-events:auto;
+    font:600 10px Arial;
+    letter-spacing:.4px;
+    touch-action:none;
+}
+
+.mb.pressed{
+    background:#176f9cc9;
+    border-color:#a4f8ff;
+}
+
+.mb.enabled{
+    border-color:#63ffc0;
+    background:#0c6d548a;
+    color:#a6ffdb;
+}
+
+#plus,#minus{
+    left:calc(13px + env(safe-area-inset-left));
+    width:54px;
+    height:52px;
+    font-size:25px;
+}
+
+#plus{
+    top:29%;
+}
+
+#minus{
+    top:calc(29% + 59px);
+}
+
+#brake{
+    left:calc(13px + env(safe-area-inset-left));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:74px;
+    height:47px;
+    color:#ffb4b4;
+    border-color:#ff78788a;
+}
+
+#fire{
+    right:calc(18px + env(safe-area-inset-right));
+    top:39%;
+    width:84px;
+    height:84px;
+    border-radius:50%;
+    color:#9bffca;
+    border:2px solid #61ffab85;
+    background:#063b2b82;
+    font-size:15px;
+    letter-spacing:2px;
+}
+
+#fire.pressed{
+    background:#087b4ab3;
+    box-shadow:0 0 22px #00ff7744;
+}
+
+#cruiseBtn{
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    right:calc(13px + env(safe-area-inset-right));
+    width:83px;
+    height:47px;
+}
+
+#jumpBtn{
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    right:calc(103px + env(safe-area-inset-right));
+    width:105px;
+    height:47px;
+    color:#d1caff;
+    border-color:#a693ff99;
+    background:#271b5788;
+}
+
+#targetBtn{
+    right:calc(65px + env(safe-area-inset-right));
+    top:calc(9px + env(safe-area-inset-top));
+    width:65px;
+}
+
+#pauseBtn{
+    right:calc(13px + env(safe-area-inset-right));
+    top:calc(9px + env(safe-area-inset-top));
+    font-size:17px;
+}
+
+#scanBtn{
+    right:calc(13px + env(safe-area-inset-right));
+    top:calc(60px + env(safe-area-inset-top));
+    width:65px;
+}
+
+#calibrate{
+    left:calc(13px + env(safe-area-inset-left));
+    top:calc(9px + env(safe-area-inset-top));
+    width:83px;
+}
+
+#moreBtn{
+    left:calc(103px + env(safe-area-inset-left));
+    top:calc(9px + env(safe-area-inset-top));
+    font-size:17px;
+}
+
+#aimBtn{
+    left:calc(94px + env(safe-area-inset-left));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:70px;
+    height:47px;
+}
+
+#camBtn{
+    left:calc(171px + env(safe-area-inset-left));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:56px;
+    height:47px;
+}
+
+#extra{
+    display:none;
+    position:absolute;
+    left:calc(98px + env(safe-area-inset-left));
+    top:calc(59px + env(safe-area-inset-top));
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    width:190px;
+    max-height:70vh;
+    overflow:auto;
+    padding:7px;
+    border:1px solid #5fcfff66;
+    border-radius:12px;
+    background:#031426f2;
+    pointer-events:auto;
+    touch-action:pan-y;
+}
+
+#extra.open{
+    display:grid;
+}
+
+#extra .mb{
+    position:relative;
+    width:100%;
+    height:45px;
+    font-size:10px;
+}
+
+#stick{
+    display:none;
+    position:fixed;
+    width:96px;
+    height:96px;
+    transform:translate(-50%,-50%);
+    border:1px solid #93eaff66;
+    background:#168ddc14;
+    border-radius:50%;
+    pointer-events:none;
+}
+
+#knob{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:32px;
+    height:32px;
+    transform:translate(-50%,-50%);
+    background:#7addff77;
+    border-radius:50%;
+}
+
+body.mobile #brand,
+body.mobile #hint,
+body.mobile #stats,
+body.mobile #gravityText{
+    display:none;
+}
+
+body.mobile #left,
+body.mobile #right{
+    top:calc(8px + env(safe-area-inset-top));
+    bottom:auto;
+    padding:4px 5px;
+    border:none;
+    background:transparent;
+}
+
+body.mobile #left{
+    left:25%;
+    width:22%;
+}
+
+body.mobile #right{
+    right:22%;
+    width:26%;
+}
+
+body.mobile .value{
+    font-size:18px;
+}
+
+body.mobile .label{
+    font-size:8px;
+    letter-spacing:.4px;
+    margin:3px 0;
+}
+
+body.mobile .bar{
+    height:3px;
+    margin:4px 0;
+}
+
+body.mobile .unit{
+    font-size:8px;
+}
+
+body.mobile #weapon{
+    bottom:15px;
+    width:20%;
+    font-size:8px;
+    letter-spacing:0;
+}
+
+body.mobile #notice{
+    top:26%;
+    font-size:10px;
+    letter-spacing:1px;
+}
+
+body.mobile #warning{
+    top:33%;
+    font-size:9px;
+    letter-spacing:1px;
+}
+
+body.mobile #menu h1{
+    font-size:58px;
+    letter-spacing:14px;
+    text-indent:14px;
+}
+
+body.mobile #start{
+    margin:13px;
+    padding:13px 25px;
+}
+
+body.mobile #controls{
+    font-size:11px;
+    line-height:1.65;
+}
+
+body.mobile #version{
+    margin-top:8px;
+}
+
+body.mobile #dock{
+    padding:15px;
+    max-width:70vw;
+}
+
+body.mobile #dock h2{
+    font-size:17px;
+}
+
+body.mobile .upgrade{
+    padding:10px;
+    font-size:11px;
+}
+
+body.mobile #dock p{
+    font-size:10px;
+    margin:7px 0;
+}
+
+@media(max-width:720px){
+    body.mobile #weapon{
+        display:none;
+    }
+    body.mobile #left{
+        left:26%;
+    }
+    body.mobile #right{
+        right:22%;
+    }
+}
+
+@media(max-height:390px){
+    body.mobile #menu h1{
+        font-size:44px;
+    }
+    body.mobile #version{
+        display:none;
+    }
+    body.mobile #fire{
+        width:70px;
+        height:70px;
+    }
+    body.mobile #weaponName{
+        display:none;
+    }
+}
+
+@media(orientation:portrait){
+    body.mobile #rotate{
+        display:flex;
+        position:fixed;
+        inset:0;
+        z-index:100;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        background:#020b17fc;
+        color:#9beaff;
+        font-size:14px;
+        letter-spacing:2px;
+        line-height:2;
+        padding:30px;
+    }
+
+    body.mobile #rotate strong{
+        font-size:56px;
+        font-weight:normal;
+    }
+}
+</style>
+</head>
+
+<body class="paused">
+
+<div id="hud">
+
+    <div id="vignette"></div>
+    <div id="speedFX"></div>
+    <div id="damageFX"></div>
+    <div id="plasmaFX"></div>
+    <div id="glass"></div>
+
+    <div id="brand">
+        NOVA
+        <div class="small">EVENT HORIZON // 3.2</div>
+    </div>
+
+    <div id="stats">
+        <span id="fps">60 FPS</span><br>
+        SYSTEM // ABYSS<br>
+        РЕСУРСЫ: <span id="ore">0</span><br>
+        УНИЧТОЖЕНО: <span id="kills">0</span><br>
+        <span id="scannerText">СКАНЕР ГОТОВ</span><br>
+        <span id="assistText">СТАБИЛИЗАЦИЯ ON</span>
+    </div>
+
+    <div id="cross"></div>
+
+    <div id="target">
+        <div id="targetLabel">AURELIA</div>
+    </div>
+
+    <div id="markers"></div>
+    <div id="notice"></div>
+    <div id="warning"></div>
+
+    <div id="left" class="panel">
+        <div class="label">СКОРОСТЬ</div>
+
+        <span class="value" id="speed">0</span>
+        <span class="unit">КМ/С</span>
+
+        <div class="bar">
+            <div class="fill" id="thrust"></div>
+        </div>
+
+        <div id="flightMode" class="label">
+            ТЯГА 30%
+        </div>
+
+        <div id="shieldText" class="label">
+            ЩИТ 100%
+        </div>
+
+        <div class="bar">
+            <div class="fill" id="shield"></div>
+        </div>
+    </div>
+
+    <div id="right" class="panel">
+
+        <div id="planetName" class="label">
+            AURELIA
+        </div>
+
+        <span class="value" id="distance">0</span>
+        <span class="unit">КМ</span>
+
+        <div class="bar">
+            <div class="fill" id="drive"></div>
+        </div>
+
+        <div id="driveText" class="label">
+            ГИПЕРДВИГАТЕЛЬ ГОТОВ
+        </div>
+
+        <div id="gravityText" class="small"></div>
+    </div>
+
+    <div id="weapon">
+        <div id="weaponName">
+            ◆ NEON BLASTERS
+        </div>
+
+        <div class="bar">
+            <div class="fill" id="heat"></div>
+        </div>
+
+        <div id="heatText" class="label">
+            НАГРЕВ 0%
+        </div>
+    </div>
+
+    <div id="hint">
+        SHIFT КРУИЗ · SPACE РЫВОК · TAB ЦЕЛЬ · T НАВЕДЕНИЕ
+        · C КАБИНА · F СКАНЕР · H HUD
+    </div>
+</div>
+
+<div id="touchArea"></div>
+
+<div id="mobile">
+
+    <button class="mb" id="plus">+</button>
+    <button class="mb" id="minus">−</button>
+    <button class="mb" id="brake">ТОРМОЗ</button>
+    <button class="mb" id="fire">FIRE</button>
+    <button class="mb" id="cruiseBtn">КРУИЗ</button>
+    <button class="mb" id="jumpBtn">⚡ РЫВОК</button>
+    <button class="mb" id="targetBtn">ЦЕЛЬ</button>
+    <button class="mb" id="pauseBtn">Ⅱ</button>
+    <button class="mb" id="scanBtn">СКАН</button>
+    <button class="mb" id="aimBtn">НАВЕСТИ</button>
+    <button class="mb" id="camBtn">КАМ.</button>
+    <button class="mb" id="calibrate">КАЛИБР.</button>
+    <button class="mb" id="moreBtn">•••</button>
+
+    <div id="extra">
+        <button class="mb" id="gyroBtn">ГИРОСКОП</button>
+        <button class="mb" id="dockBtn">СТЫКОВКА</button>
+        <button class="mb" id="orbitBtn">ОРБИТА</button>
+        <button class="mb" id="assistBtn">СТАБИЛ.</button>
+        <button class="mb" id="abyssBtn">ABYSS</button>
+        <button class="mb" id="resetBtn">РЕСПАВН</button>
+        <button class="mb" id="rollL">КРЕН ◀</button>
+        <button class="mb" id="rollR">КРЕН ▶</button>
+        <button class="mb" id="invertBtn">ИНВЕРСИЯ</button>
+        <button class="mb" id="motionBtn">ЭФФЕКТЫ</button>
+    </div>
+
+    <div id="stick">
+        <div id="knob"></div>
+    </div>
+
+</div>
+
+<div id="dock">
+    <h2>ODYSSEY</h2>
+    <p>ОРБИТАЛЬНАЯ СТАНЦИЯ // АНГАР 07</p>
+    <p id="dockOre"></p>
+    <div id="upgrades"></div>
+    <p>Обслуживание завершено. Щиты восстановлены.</p>
+    <button id="undock">[ E ] ПОКИНУТЬ СТАНЦИЮ</button>
+</div>
+
+<div id="menu">
+
+    <h1>NOVA</h1>
+
+    <div class="subtitle">
+        EVENT HORIZON
+    </div>
+
+    <button id="start" disabled>
+        ЗАГРУЗКА...
+    </button>
+
+    <div id="controls">
+        <b>МЫШЬ</b> — инвертированный полёт
+        · <b>ЛКМ</b> — бластеры<br>
+
+        <b>W/S</b> — тяга
+        · <b>A/D</b> — крен
+        · <b>X</b> — тормоз<br>
+
+        <b>SHIFT</b> — гиперкруиз
+        · <b>SPACE</b> — гиперрывок<br>
+
+        <b>TAB</b> — цель
+        · <b>T</b> — наведение
+        · <b>C</b> — кабина<br>
+
+        <b>F</b> — сканер
+        · <b>E</b> — стыковка
+        · <b>O</b> — орбита<br>
+
+        <b>B</b> — чёрная дыра
+        · <b>G</b> — стабилизация<br>
+
+        <b>H</b> — HUD
+        · <b>V</b> — эффекты
+        · <b>R</b> — возвращение<br>
+
+        <b>ESC</b> — пауза
+    </div>
+
+    <div id="version">
+        ABYSS SYSTEM // BUILD 3.2
+    </div>
+
+    <div id="status">
+        Инициализация звёздной системы...
+    </div>
+
+</div>
+
+<div id="rotate">
+    <strong>↻</strong>
+    ПОВЕРНИТЕ ТЕЛЕФОН<br>
+    ГОРИЗОНТАЛЬНО
+    <div class="small">
+        NOVA // LANDSCAPE MODE
+    </div>
+</div>
+
+<script type="module">
+
+const $=id=>document.getElementById(id);
+
+const MOBILE=
+    navigator.maxTouchPoints>0 &&
+    (
+        matchMedia("(pointer:coarse)").matches ||
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    );
+
+if(MOBILE){
+
+    document.body.classList.add("mobile");
+
+    $("controls").innerHTML=`
+        <b>НАКЛОНЫ ТЕЛЕФОНА</b> — управление<br>
+        <b>ПАЛЕЦ ПО ЭКРАНУ</b> — джойстик<br>
+        <b>КАЛИБР.</b> — нейтральное положение<br>
+        <b>FIRE</b> — стрельба<br>
+        <b>•••</b> — дополнительные функции
+    `;
+}
+
+let THREE;
+
+try{
+
+    THREE=await import(
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    );
+
+}catch(error){
+
+    $("status").textContent=
+        "Не удалось загрузить Three.js. Проверьте интернет.";
+
+    throw error;
+}
+
+const V=THREE.Vector3;
+const Q=THREE.Quaternion;
+
+const PI=Math.PI;
+const TAU=PI*2;
+
+const rnd=Math.random;
+const clamp=THREE.MathUtils.clamp;
+const lerp=THREE.MathUtils.lerp;
+
+const CFG={
+
+    resolution:MOBILE?
+        Math.min(devicePixelRatio||1,1.35):
+        2.2,
+
+    maxSpeed:180,
+
+    cruiseSpeed:6500,
+
+    jumpRange:45000,
+
+    jumpDuration:4.5,
+
+    jumpCooldown:8,
+
+    holeRadius:18000,
+
+    holeMu:1200000000,
+
+    asteroidLimit:MOBILE?12:17,
+
+    weaponRange:2400,
+
+    sensitivity:.0021,
+
+    gyroSensitivity:1.55,
+
+    gyroDeadZone:2.2,
+
+    gyroMaxAngle:22,
+
+    gyroSmoothing:7.5,
+
+    reducedMotion:false,
+
+    invertPitch:false,
+
+    invertYaw:false
+};
+
+// =====================================================
+// РЕНДЕРЕР
+// =====================================================
+
+let renderer;
+
+try{
+
+    renderer=new THREE.WebGLRenderer({
+
+        antialias:!MOBILE,
+
+        powerPreference:"high-performance",
+
+        alpha:false
+    });
+
+}catch(error){
+
+    $("status").textContent=
+        "WebGL недоступен. Попробуйте актуальный Chrome.";
+
+    throw error;
+}
+
+renderer.setPixelRatio(CFG.resolution);
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.autoClear=false;
+
+renderer.setClearColor(0x020510,1);
+
+document.body.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+
+const skyScene=new THREE.Scene();
+
+const shipScene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+    68,innerWidth/innerHeight,
+    .8,1500000
+);
+
+const skyCamera=new THREE.PerspectiveCamera(
+    68,innerWidth/innerHeight,
+    1,20000
+);
+
+const shipCamera=new THREE.PerspectiveCamera(
+    68,innerWidth/innerHeight,
+    .01,200
+);
+
+const clock=new THREE.Clock();
+
+const lightDir=new V(
+    -.65,.43,.72
+).normalize();
+
+function addLights(parent){
+
+    const sun=new THREE.DirectionalLight(
+        0xffe7cd,2.8
+    );
+
+    sun.position.copy(lightDir)
+        .multiplyScalar(100);
+
+    parent.add(sun);
+
+    parent.add(
+        new THREE.HemisphereLight(
+            0xa3ceff,
+            0x28334e,
+            1.25
+        )
+    );
+
+    const rim=new THREE.DirectionalLight(
+        0x438bff,
+        1.65
+    );
+
+    rim.position.set(3,2,-5);
+
+    parent.add(rim);
+}
+
+addLights(scene);
+addLights(shipScene);
+
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+
+function box(parent,mat,x,y,z,w,h,d){
+
+    const m=new THREE.Mesh(boxGeo,mat);
+
+    m.position.set(x,y,z);
+
+    m.scale.set(w,h,d);
+
+    parent.add(m);
+
+    return m;
+}
+
+function standard(color,metal=.5,rough=.4){
+
+    return new THREE.MeshStandardMaterial({
+
+        color,
+
+        metalness:metal,
+
+        roughness:rough,
+
+        flatShading:true
+    });
+}
+
+function basic(color){
+
+    return new THREE.MeshBasicMaterial({
+
+        color,
+
+        toneMapped:false
+    });
+}
+
+function ball(parent,r,mat,segments=64){
+
+    const mesh=new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            r,segments,
+            Math.max(16,segments/2)
+        ),
+
+        mat
+    );
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function makeGlow(){
+
+    const c=document.createElement("canvas");
+
+    c.width=c.height=128;
+
+    const ctx=c.getContext("2d");
+
+    const g=ctx.createRadialGradient(
+        64,64,0,
+        64,64,64
+    );
+
+    g.addColorStop(0,"rgba(255,255,255,1)");
+    g.addColorStop(.12,"rgba(255,255,255,.85)");
+    g.addColorStop(.33,"rgba(255,255,255,.33)");
+    g.addColorStop(.63,"rgba(255,255,255,.065)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,128,128);
+
+    return new THREE.CanvasTexture(c);
+}
+
+const glowMap=makeGlow();
+
+function glow(color,size,opacity=1){
+
+    const s=new THREE.Sprite(
+
+        new THREE.SpriteMaterial({
+
+            map:glowMap,
+
+            color,
+
+            opacity,
+
+            transparent:true,
+
+            depthWrite:false,
+
+            blending:THREE.AdditiveBlending
+        })
+    );
+
+    s.scale.setScalar(size);
+
+    return s;
+}
+
+function disposeSprites(obj){
+
+    obj.traverse(m=>{
+
+        if(m.isSprite){
+            m.material.dispose();
+        }
+    });
+}
+
+// =====================================================
+// ЗВУКИ
+// =====================================================
+
+let audio=null;
+
+function initAudio(){
+
+    try{
+
+        const AudioContext=
+            window.AudioContext||
+            window.webkitAudioContext;
+
+        if(!audio&&AudioContext){
+            audio=new AudioContext();
+        }
+
+        if(audio)audio.resume();
+
+    }catch(e){}
+}
+
+function tone(a,b,duration,volume,type="sine"){
+
+    if(!audio)return;
+
+    const osc=audio.createOscillator();
+
+    const gain=audio.createGain();
+
+    const t=audio.currentTime;
+
+    osc.type=type;
+
+    osc.frequency.setValueAtTime(a,t);
+
+    osc.frequency.exponentialRampToValueAtTime(
+        Math.max(1,b),
+        t+duration
+    );
+
+    gain.gain.setValueAtTime(volume,t);
+
+    gain.gain.exponentialRampToValueAtTime(
+        .0001,t+duration
+    );
+
+    osc.connect(gain);
+
+    gain.connect(audio.destination);
+
+    osc.start(t);
+
+    osc.stop(t+duration);
+}
+
+// =====================================================
+// СОХРАНЕНИЯ
+// =====================================================
+
+let profile={
+
+    ore:0,
+    kills:0,
+    levels:[0,0,0,0]
+};
+
+try{
+
+    const saved=JSON.parse(
+        localStorage.getItem("nova-v3-profile")
+    );
+
+    if(
+        saved&&
+        Array.isArray(saved.levels)&&
+        saved.levels.length===4
+    ){
+
+        profile.ore=Math.max(
+            0,Number(saved.ore)||0
+        );
+
+        profile.kills=Math.max(
+            0,Number(saved.kills)||0
+        );
+
+        profile.levels=saved.levels.map(
+            n=>clamp(
+                Math.floor(Number(n)||0),0,5
+            )
+        );
+    }
+
+}catch(e){}
+
+function save(){
+
+    try{
+
+        localStorage.setItem(
+            "nova-v3-profile",
+            JSON.stringify(profile)
+        );
+
+    }catch(e){}
+}
+
+function maxShield(){
+    return 100+profile.levels[2]*25;
+}
+
+function normalSpeed(){
+
+    return CFG.maxSpeed*
+        (1+profile.levels[0]*.1);
+}
+
+function cruiseSpeed(){
+
+    return CFG.cruiseSpeed*
+        (1+profile.levels[0]*.14);
+}
+
+function jumpRange(){
+
+    return CFG.jumpRange*
+        (1+profile.levels[3]*.15);
+}
+
+// =====================================================
+// ПРОЦЕДУРНЫЙ ШУМ
+// =====================================================
+
+const noiseGLSL=`
+
+float novaHash(vec3 p){
+
+    p=fract(p*.1031);
+
+    p+=dot(
+        p,p.yzx+33.33
+    );
+
+    return fract(
+        (p.x+p.y)*p.z
+    );
+}
+
+float novaNoise(vec3 p){
+
+    vec3 i=floor(p);
+
+    vec3 f=fract(p);
+
+    f=f*f*(3.0-2.0*f);
+
+    return mix(
+
+        mix(
+
+            mix(
+                novaHash(i),
+                novaHash(i+vec3(1,0,0)),
+                f.x
+            ),
+
+            mix(
+                novaHash(i+vec3(0,1,0)),
+                novaHash(i+vec3(1,1,0)),
+                f.x
+            ),
+
+            f.y
+        ),
+
+        mix(
+
+            mix(
+                novaHash(i+vec3(0,0,1)),
+                novaHash(i+vec3(1,0,1)),
+                f.x
+            ),
+
+            mix(
+                novaHash(i+vec3(0,1,1)),
+                novaHash(i+vec3(1,1,1)),
+                f.x
+            ),
+
+            f.y
+        ),
+
+        f.z
+    );
+}
+
+float fbm(vec3 p){
+
+    float a=.5;
+
+    float v=0.0;
+
+    for(int i=0;i<${MOBILE?4:5};i++){
+
+        v+=novaNoise(p)*a;
+
+        p=p*2.03+
+            vec3(4.3,2.7,6.1);
+
+        a*=.5;
+    }
+
+    return v;
+}
+`;
+
+// =====================================================
+// ТУМАННОСТИ
+// =====================================================
+
+const nebula=new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+        14000,48,32
+    ),
+
+    new THREE.ShaderMaterial({
+
+        side:THREE.BackSide,
+
+        depthWrite:false,
+
+        depthTest:false,
+
+        vertexShader:`
+
+            varying vec3 vDirection;
+
+            void main(){
+
+                vDirection=position;
+
+                gl_Position=
+                    projectionMatrix*
+                    modelViewMatrix*
+                    vec4(position,1.0);
+            }
+        `,
+
+        fragmentShader:`
+
+            varying vec3 vDirection;
+
+            ${noiseGLSL}
+
+            void main(){
+
+                vec3 d=normalize(vDirection);
+
+                vec3 p=d*3.1;
+
+                float w=fbm(
+                    p*1.45+
+                    vec3(3.1,2.4,7.8)
+                );
+
+                float n=fbm(
+                    p*2.3+w*3.2
+                );
+
+                float f=fbm(
+                    p*4.6+n*2.7
+                );
+
+                float band=abs(
+                    d.y+
+                    d.x*.31+
+                    sin(d.z*3.2)*.16+
+                    (w-.5)*.28
+                );
+
+                float density=exp(
+                    -band*4.8
+                );
+
+                float cloud=
+                    smoothstep(.3,.76,n)*
+                    density;
+
+                float second=exp(
+                    -abs(
+                        d.y*.7-
+                        d.x*.45+
+                        d.z*.27+.31
+                    )*7.0
+                );
+
+                vec3 col=vec3(
+                    .0015,.003,.011
+                );
+
+                vec3 blue=vec3(
+                    .012,.105,.31
+                );
+
+                vec3 purple=vec3(
+                    .22,.018,.29
+                );
+
+                vec3 cyan=vec3(
+                    .024,.26,.42
+                );
+
+                col+=mix(
+                    purple,blue,
+                    smoothstep(.29,.68,w)
+                )*cloud*.85;
+
+                col+=cyan*
+                    cloud*cloud*
+                    f*.73;
+
+                col+=vec3(
+                    .085,.028,.13
+                )*second*f*.52;
+
+                col+=vec3(
+                    .014,.007,.038
+                )*w*w;
+
+                col*=1.0-
+                    smoothstep(.53,.72,f)*
+                    density*.31;
+
+                gl_FragColor=vec4(
+                    col,1.0
+                );
+
+                #include <colorspace_fragment>
+            }
+        `
+    })
+);
+
+nebula.renderOrder=-100;
+
+nebula.frustumCulled=false;
+
+skyScene.add(nebula);
+
+// =====================================================
+// ЗВЁЗДЫ
+// =====================================================
+
+const starCount=MOBILE?21000:62000;
+
+const starPos=[];
+const starColors=[];
+const starSizes=[];
+
+const palette=[
+    0xffffff,
+    0xc8e5ff,
+    0x93caff,
+    0xb5c6ff,
+    0xffdfb5,
+    0xffbb9b
+];
+
+for(let i=0;i<starCount;i++){
+
+    const p=new V()
+        .randomDirection()
+        .multiplyScalar(
+            9000+rnd()*2400
+        );
+
+    starPos.push(p.x,p.y,p.z);
+
+    const c=new THREE.Color(
+        palette[
+            Math.floor(
+                rnd()*palette.length
+            )
+        ]
+    );
+
+    c.multiplyScalar(
+        .25+rnd()*.8
+    );
+
+    starColors.push(
+        c.r,c.g,c.b
+    );
+
+    starSizes.push(
+        .65+
+        Math.pow(rnd(),4)*2.2
+    );
+}
+
+const starGeo=new THREE.BufferGeometry();
+
+starGeo.setAttribute(
+
+    "position",
+
+    new THREE.Float32BufferAttribute(
+        starPos,3
+    )
+);
+
+starGeo.setAttribute(
+
+    "aColor",
+
+    new THREE.Float32BufferAttribute(
+        starColors,3
+    )
+);
+
+starGeo.setAttribute(
+
+    "aSize",
+
+    new THREE.Float32BufferAttribute(
+        starSizes,1
+    )
+);
+
+const starMaterial=new THREE.ShaderMaterial({
+
+    transparent:true,
+
+    depthWrite:false,
+
+    blending:THREE.AdditiveBlending,
+
+    uniforms:{
+
+        uTime:{value:0},
+
+        uRatio:{
+            value:CFG.resolution
+        }
+    },
+
+    vertexShader:`
+
+        attribute vec3 aColor;
+        attribute float aSize;
+
+        varying vec3 vColor;
+
+        uniform float uTime;
+        uniform float uRatio;
+
+        void main(){
+
+            vColor=aColor*(
+                .95+.05*sin(
+                    position.x+
+                    uTime*.8
+                )
+            );
+
+            gl_PointSize=max(
+                1.0,
+                aSize*uRatio
+            );
+
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+        }
+    `,
+
+    fragmentShader:`
+
+        varying vec3 vColor;
+
+        void main(){
+
+            float d=length(
+                gl_PointCoord-.5
+            );
+
+            if(d>.5)discard;
+
+            float opacity=
+                1.0-smoothstep(
+                    .09,.5,d
+                );
+
+            gl_FragColor=vec4(
+                vColor,opacity
+            );
+
+            #include <colorspace_fragment>
+        }
+    `
+});
+
+const stars=new THREE.Points(
+    starGeo,starMaterial
+);
+
+stars.renderOrder=-80;
+
+stars.frustumCulled=false;
+
+skyScene.add(stars);
+
+for(let i=0;i<(MOBILE?80:190);i++){
+
+    const s=glow(
+        rnd()>.25?
+        0x9ccfff:0xffc398,
+
+        24+rnd()*55,
+
+        .3+rnd()*.45
+    );
+
+    s.position.randomDirection()
+        .multiplyScalar(7800);
+
+    s.renderOrder=-75;
+
+    skyScene.add(s);
+}
+
+// =====================================================
+// ГАЛАКТИКИ
+// =====================================================
+
+function galaxyTexture(hue){
+
+    const c=document.createElement("canvas");
+
+    c.width=c.height=768;
+
+    const ctx=c.getContext("2d");
+
+    ctx.translate(384,384);
+
+    ctx.globalCompositeOperation="lighter";
+
+    const g=ctx.createRadialGradient(
+        0,0,0,0,0,350
+    );
+
+    g.addColorStop(
+        0,"rgba(255,248,229,.95)"
+    );
+
+    g.addColorStop(
+        .2,`hsla(${hue},95%,70%,.2)`
+    );
+
+    g.addColorStop(
+        .6,`hsla(${hue},90%,55%,.04)`
+    );
+
+    g.addColorStop(
+        1,"rgba(0,0,0,0)"
+    );
+
+    ctx.fillStyle=g;
+
+    ctx.fillRect(-384,-384,768,768);
+
+    for(let i=0;i<25000;i++){
+
+        const t=Math.pow(rnd(),1.45);
+
+        const r=t*330;
+
+        const angle=
+            Math.floor(rnd()*4)*PI/2+
+            t*6.9+
+            (rnd()-.5)*(.5+t*.45);
+
+        const spread=4+t*30;
+
+        const x=
+            Math.cos(angle)*r+
+            (rnd()-.5)*spread;
+
+        const y=
+            Math.sin(angle)*r+
+            (rnd()-.5)*spread;
+
+        const size=.4+rnd()*1.4;
+
+        ctx.fillStyle=
+            `hsla(${hue+rnd()*45},85%,`+
+            `${65+rnd()*30}%,${.1+rnd()*.42})`;
+
+        ctx.fillRect(
+            x,y,size,size
+        );
+    }
+
+    const texture=new THREE.CanvasTexture(c);
+
+    texture.colorSpace=THREE.SRGBColorSpace;
+
+    return texture;
+}
+
+function galaxy(
+    x,y,z,size,hue,rotation,flat
+){
+
+    const s=new THREE.Sprite(
+
+        new THREE.SpriteMaterial({
+
+            map:galaxyTexture(hue),
+
+            transparent:true,
+
+            depthWrite:false,
+
+            blending:THREE.AdditiveBlending,
+
+            rotation
+        })
+    );
+
+    s.position.set(x,y,z);
+
+    s.scale.set(
+        size,size*flat,1
+    );
+
+    s.renderOrder=-70;
+
+    skyScene.add(s);
+}
+
+galaxy(-2850,1700,-7200,2650,205,.55,.45);
+galaxy(3600,-1400,-6900,2100,270,-.45,.61);
+galaxy(6900,2100,2500,2400,210,.35,.4);
+galaxy(-6100,-1900,2700,2900,275,-.6,.47);
+galaxy(900,4200,5700,1900,195,.7,.68);
+
+for(const [color,size,opacity] of [
+
+    [0xff7133,2700,.15],
+
+    [0xffab51,1350,.32],
+
+    [0xffdf9e,600,.65],
+
+    [0xffffff,245,1]
+
+]){
+
+    const s=glow(
+        color,size,opacity
+    );
+
+    s.position.copy(lightDir)
+        .multiplyScalar(7200);
+
+    s.renderOrder=-65;
+
+    skyScene.add(s);
+}
+
+// =====================================================
+// ЧЁРНАЯ ДЫРА
+// =====================================================
+
+const abyss={
+
+    name:"ABYSS",
+
+    position:new V(),
+
+    velocity:new V(),
+
+    radius:CFG.holeRadius,
+
+    mu:CFG.holeMu,
+
+    hole:true
+};
+
+const abyssGroup=new THREE.Group();
+
+scene.add(abyssGroup);
+
+ball(
+
+    abyssGroup,
+
+    abyss.radius,
+
+    basic(0x000000),
+
+    MOBILE?80:144
+);
+
+const diskMat=new THREE.ShaderMaterial({
+
+    transparent:true,
+
+    depthWrite:false,
+
+    side:THREE.DoubleSide,
+
+    blending:THREE.AdditiveBlending,
+
+    uniforms:{
+
+        uTime:{value:0},
+
+        uRadius:{value:abyss.radius}
+    },
+
+    vertexShader:`
+
+        varying vec3 vLocal;
+
+        void main(){
+
+            vLocal=position;
+
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+        }
+    `,
+
+    fragmentShader:`
+
+        varying vec3 vLocal;
+
+        uniform float uTime;
+        uniform float uRadius;
+
+        ${noiseGLSL}
+
+        void main(){
+
+            vec2 p=vLocal.xy/uRadius;
+
+            float r=length(p);
+
+            float a=atan(p.y,p.x);
+
+            float rot=
+                uTime*.105/max(r,.2);
+
+            vec3 q=vec3(
+                cos(a-rot)*r*5.0,
+                sin(a-rot)*r*5.0,
+                r*12.0
+            );
+
+            float turbulence=fbm(q);
+
+            float fine=fbm(
+                q*2.7+turbulence
+            );
+
+            float bands=
+                .58+
+                .23*sin(
+                    r*58.0+
+                    turbulence*8.0
+                )+
+                .13*sin(
+                    r*125.0+
+                    fine*5.5
+                )+
+                .06*sin(
+                    r*232.0+a*2.0
+                );
+
+            float mask=
+                smoothstep(1.15,1.43,r)*
+                (1.0-smoothstep(
+                    3.15,4.8,r
+                ));
+
+            float temperature=
+                1.0-smoothstep(
+                    1.2,4.8,r
+                );
+
+            float intensity=
+                bands*
+                (.58+turbulence*.8)*
+                (.72+fine*.54);
+
+            vec3 col=mix(
+                vec3(.72,.053,.006),
+                vec3(1.0,.29,.04),
+                temperature
+            );
+
+            col=mix(
+                col,
+                vec3(1.0,.69,.27),
+                temperature*temperature
+            );
+
+            col=mix(
+                col,
+                vec3(1.0,.9,.7),
+                pow(temperature,5.0)*fine
+            );
+
+            col*=intensity*
+                (.84+.25*cos(a))*
+                1.62;
+
+            float opacity=
+                mask*clamp(
+                    intensity+.13,
+                    0.0,1.0
+                );
+
+            if(opacity<.005)discard;
+
+            gl_FragColor=vec4(
+                col,opacity
+            );
+
+            #include <colorspace_fragment>
+        }
+    `
+});
+
+const disk=new THREE.Mesh(
+
+    new THREE.RingGeometry(
+        abyss.radius*1.15,
+        abyss.radius*4.8,
+        MOBILE?160:288,
+        16
+    ),
+
+    diskMat
+);
+
+disk.rotation.x=-1.31;
+disk.rotation.y=.13;
+
+disk.renderOrder=10;
+
+abyssGroup.add(disk);
+
+const lensMat=new THREE.ShaderMaterial({
+
+    transparent:true,
+
+    depthWrite:false,
+
+    side:THREE.DoubleSide,
+
+    blending:THREE.AdditiveBlending,
+
+    uniforms:{
+
+        uTime:{value:0},
+
+        uTilt:{value:.2},
+
+        uAngle:{value:0}
+    },
+
+    vertexShader:`
+
+        varying vec2 vUv;
+
+        void main(){
+
+            vUv=uv;
+
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+        }
+    `,
+
+    fragmentShader:`
+
+        varying vec2 vUv;
+
+        uniform float uTime;
+        uniform float uTilt;
+        uniform float uAngle;
+
+        void main(){
+
+            vec2 p=(vUv-.5)*4.0;
+
+            float c=cos(uAngle);
+            float s=sin(uAngle);
+
+            p=mat2(
+                c,-s,s,c
+            )*p;
+
+            float r=length(p);
+
+            float x=p.x;
+            float y=p.y;
+
+            float photon=
+                exp(-abs(r-1.023)*96.0);
+
+            float ring=
+                exp(-abs(r-1.05)*42.0);
+
+            float haze=
+                exp(-abs(r-1.09)*7.0);
+
+            float arc=sqrt(
+                max(
+                    0.0,
+                    1.46-x*x
+                )
+            );
+
+            float weight=
+                1.0-smoothstep(
+                    .75,1.28,abs(x)
+                );
+
+            float upper=
+                exp(
+                    -abs(
+                        y-arc*.96-.055
+                    )*15.0
+                );
+
+            float lower=
+                exp(
+                    -abs(
+                        y+arc*.88+.025
+                    )*23.0
+                );
+
+            float lines=
+                .76+.24*sin(
+                    r*93.0+
+                    uTime*.24+
+                    x*5.0
+                );
+
+            float curved=
+                (
+                    upper*.76+
+                    lower*.34
+                )*weight*lines*
+                (1.0-uTilt*.75);
+
+            vec3 col=
+                vec3(1.0,.87,.59)*
+                photon*1.2+
+
+                vec3(1.0,.48,.12)*
+                ring*.7+
+
+                vec3(.9,.16,.023)*
+                haze*.21+
+
+                vec3(1.0,.59,.19)*
+                curved;
+
+            float opacity=
+                (
+                    photon+
+                    ring*.63+
+                    haze*.34+
+                    curved
+                )*
+                smoothstep(
+                    .985,1.01,r
+                );
+
+            if(opacity<.002)discard;
+
+            gl_FragColor=vec4(
+                col,
+                clamp(opacity,0.0,1.0)
+            );
+
+            #include <colorspace_fragment>
+        }
+    `
+});
+
+const lens=new THREE.Mesh(
+
+    new THREE.PlaneGeometry(
+        abyss.radius*4,
+        abyss.radius*4
+    ),
+
+    lensMat
+);
+
+lens.renderOrder=12;
+
+abyssGroup.add(lens);
+
+// =====================================================
+// ПЛАНЕТЫ
+// =====================================================
+
+const planets=[];
+const moons=[];
+
+const bodies=[abyss];
+
+const navigation=[];
+
+const planetVertex=`
+
+    varying vec3 vNormal;
+    varying vec3 vLocal;
+    varying vec3 vWorld;
+
+    void main(){
+
+        vLocal=normalize(position);
+
+        vec4 world=
+            modelMatrix*
+            vec4(position,1.0);
+
+        vWorld=world.xyz;
+
+        vNormal=normalize(
+            mat3(modelMatrix)*normal
+        );
+
+        gl_Position=
+            projectionMatrix*
+            viewMatrix*world;
+    }
+`;
+
+function planetMaterial(kind,seed){
+
+    return new THREE.ShaderMaterial({
+
+        uniforms:{
+
+            uKind:{value:kind},
+
+            uSeed:{value:seed},
+
+            uLight:{value:lightDir}
+        },
+
+        vertexShader:planetVertex,
+
+        fragmentShader:`
+
+            varying vec3 vNormal;
+            varying vec3 vLocal;
+            varying vec3 vWorld;
+
+            uniform float uKind;
+            uniform float uSeed;
+            uniform vec3 uLight;
+
+            ${noiseGLSL}
+
+            void main(){
+
+                vec3 p=normalize(vLocal);
+
+                vec3 n=normalize(vNormal);
+
+                vec3 viewDir=normalize(
+                    cameraPosition-vWorld
+                );
+
+                float sunlight=dot(
+                    n,uLight
+                );
+
+                float day=smoothstep(
+                    -.18,.18,sunlight
+                );
+
+                float diffuse=max(
+                    0.0,sunlight
+                );
+
+                float fresnel=pow(
+                    1.0-clamp(
+                        abs(dot(n,viewDir)),
+                        0.0,1.0
+                    ),3.2
+                );
+
+                float large=fbm(
+                    p*3.7+uSeed
+                );
+
+                float terrain=fbm(
+                    p*15.0+
+                    large*3.0+
+                    uSeed
+                );
+
+                float fine=fbm(
+                    p*51.0+uSeed
+                );
+
+                vec3 surface=vec3(.1);
+
+                vec3 emission=vec3(0.0);
+
+                vec3 rim=vec3(
+                    .02,.15,.4
+                );
+
+                if(uKind<.5){
+
+                    float h=
+                        large*.82+
+                        terrain*.18;
+
+                    float land=
+                        smoothstep(
+                            .485,.504,h
+                        );
+
+                    float shore=
+                        smoothstep(
+                            .42,.507,h
+                        );
+
+                    vec3 ocean=mix(
+                        vec3(.001,.012,.06),
+                        vec3(.004,.2,.34),
+                        shore
+                    );
+
+                    vec3 ground=mix(
+                        vec3(.016,.06,.02),
+                        vec3(.15,.25,.075),
+                        terrain
+                    );
+
+                    float desert=
+                        smoothstep(
+                            .48,.69,
+                            fbm(p*5.1+16.0)
+                        );
+
+                    ground=mix(
+                        ground,
+                        vec3(.43,.27,.11),
+                        desert
+                    );
+
+                    ground=mix(
+                        ground,
+                        vec3(.26,.24,.21),
+                        smoothstep(
+                            .58,.71,h
+                        )
+                    );
+
+                    ground*=.6+fine*.8;
+
+                    surface=mix(
+                        ocean,ground,land
+                    );
+
+                    float ice=smoothstep(
+                        .79,.98,
+                        abs(p.y)+terrain*.14
+                    );
+
+                    surface=mix(
+                        surface,
+                        vec3(.76,.87,.94),
+                        ice
+                    );
+
+                    float spec=pow(
+                        max(
+                            dot(
+                                reflect(-uLight,n),
+                                viewDir
+                            ),
+                            0.0
+                        ),
+                        88.0
+                    );
+
+                    emission+=vec3(
+                        .55,.72,.95
+                    )*spec*
+                    (1.0-land)*day;
+
+                    float cities=novaNoise(
+                        floor(p*900.0)
+                    );
+
+                    float urban=
+                        smoothstep(
+                            .5,.68,
+                            fbm(p*25.0+40.0)
+                        );
+
+                    emission+=vec3(
+                        1.0,.4,.08
+                    )*
+                    smoothstep(
+                        .85,.98,cities
+                    )*
+                    urban*land*
+                    (1.0-day)*
+                    (1.0-ice);
+
+                }else if(uKind<2.5){
+
+                    float latitude=
+                        p.y*38.0+
+                        large*3.6+
+                        terrain*.75;
+
+                    float stripe=
+                        .52+
+                        .28*sin(latitude)+
+                        .13*sin(
+                            latitude*3.9+
+                            fine*2.0
+                        );
+
+                    vec3 low;
+                    vec3 high;
+
+                    if(uKind<1.5){
+
+                        low=vec3(
+                            .18,.105,.05
+                        );
+
+                        high=vec3(
+                            .79,.6,.37
+                        );
+
+                        rim=vec3(
+                            .4,.23,.08
+                        );
+
+                    }else{
+
+                        low=vec3(
+                            .24,.045,.012
+                        );
+
+                        high=vec3(
+                            .78,.45,.21
+                        );
+
+                        rim=vec3(
+                            .45,.13,.04
+                        );
+                    }
+
+                    surface=mix(
+                        low,high,stripe
+                    );
+
+                    surface*=.74+
+                        terrain*.54;
+
+                    float storm=length(
+                        (
+                            p.xy-
+                            vec2(.22,-.21)
+                        )*
+                        vec2(3.3,7.8)
+                    );
+
+                    float oval=
+                        (
+                            1.0-smoothstep(
+                                .45,1.0,storm
+                            )
+                        )*step(0.0,p.z);
+
+                    if(uKind>1.5){
+
+                        surface=mix(
+                            surface,
+                            vec3(.47,.07,.018),
+                            oval*.88
+                        );
+                    }
+
+                }else if(uKind<3.5){
+
+                    surface=mix(
+                        vec3(.022,.012,.015),
+                        vec3(.15,.045,.021),
+                        terrain
+                    );
+
+                    float cracks=abs(
+                        fbm(
+                            p*8.0+
+                            large*3.5
+                        )-.49
+                    );
+
+                    float lava=
+                        1.0-smoothstep(
+                            .004,.034,cracks
+                        );
+
+                    lava*=smoothstep(
+                        .27,.61,large
+                    );
+
+                    emission+=vec3(
+                        .95,.074,.003
+                    )*lava*1.6;
+
+                    emission+=vec3(
+                        1.0,.34,.016
+                    )*pow(lava,4.0);
+
+                    rim=vec3(
+                        .55,.07,.008
+                    );
+
+                }else if(uKind<4.5){
+
+                    surface=mix(
+                        vec3(.012,.09,.18),
+                        vec3(.46,.71,.82),
+                        large
+                    );
+
+                    surface=mix(
+                        surface,
+                        vec3(.72,.86,.93),
+                        smoothstep(
+                            .48,.72,terrain
+                        )
+                    );
+
+                    float cracks=abs(
+                        fbm(
+                            p*19.0+uSeed
+                        )-.48
+                    );
+
+                    float lines=
+                        1.0-smoothstep(
+                            .004,.026,cracks
+                        );
+
+                    surface*=1.0-lines*.4;
+
+                    emission+=vec3(
+                        .008,.13,.19
+                    )*lines;
+
+                    rim=vec3(
+                        .028,.33,.54
+                    );
+
+                }else{
+
+                    float rock=
+                        large*.45+
+                        terrain*.35+
+                        fine*.2;
+
+                    surface=mix(
+                        vec3(.055,.05,.048),
+                        vec3(.43,.4,.34),
+                        rock
+                    );
+
+                    if(uKind>5.5){
+
+                        surface=mix(
+                            surface,
+                            vec3(.55,.69,.77),
+                            .58
+                        );
+
+                        float faults=abs(
+                            fbm(
+                                p*14.0+uSeed
+                            )-.48
+                        );
+
+                        surface*=.59+
+                            .41*smoothstep(
+                                .005,.038,faults
+                            );
+                    }
+
+                    rim=vec3(
+                        .018,.026,.04
+                    );
+                }
+
+                vec3 col=surface*(
+                    .075+diffuse*1.48
+                );
+
+                col+=emission;
+
+                col+=rim*fresnel*
+                    (.29+.71*day);
+
+                gl_FragColor=vec4(
+                    col,1.0
+                );
+
+                #include <colorspace_fragment>
+            }
+        `
+    });
+}
+
+function addAtmosphere(parent,radius,color){
+
+    const mat=new THREE.ShaderMaterial({
+
+        transparent:true,
+
+        depthWrite:false,
+
+        side:THREE.BackSide,
+
+        blending:THREE.AdditiveBlending,
+
+        uniforms:{
+
+            uTint:{
+                value:new THREE.Color(color)
+            },
+
+            uLight:{
+                value:lightDir
+            }
+        },
+
+        vertexShader:planetVertex,
+
+        fragmentShader:`
+
+            varying vec3 vNormal;
+            varying vec3 vWorld;
+
+            uniform vec3 uTint;
+            uniform vec3 uLight;
+
+            void main(){
+
+                vec3 n=normalize(vNormal);
+
+                vec3 viewDir=normalize(
+                    cameraPosition-vWorld
+                );
+
+                float f=pow(
+                    1.0-clamp(
+                        abs(dot(n,viewDir)),
+                        0.0,1.0
+                    ),
+                    4.0
+                );
+
+                float light=.34+.66*
+                    max(dot(n,uLight),0.0);
+
+                gl_FragColor=vec4(
+                    uTint,f*light*1.6
+                );
+
+                #include <colorspace_fragment>
+            }
+        `
+    });
+
+    ball(
+        parent,
+        radius*1.06,
+        mat,
+        MOBILE?56:96
+    );
+}
+
+function addClouds(parent,radius){
+
+    const mat=new THREE.ShaderMaterial({
+
+        transparent:true,
+
+        depthWrite:false,
+
+        side:THREE.DoubleSide,
+
+        uniforms:{
+            uLight:{value:lightDir}
+        },
+
+        vertexShader:planetVertex,
+
+        fragmentShader:`
+
+            varying vec3 vNormal;
+            varying vec3 vLocal;
+
+            uniform vec3 uLight;
+
+            ${noiseGLSL}
+
+            void main(){
+
+                vec3 p=normalize(vLocal);
+
+                float wind=fbm(
+                    p*4.0+7.0
+                );
+
+                vec3 q=p*11.0;
+
+                q.x+=wind*3.5;
+                q.z+=wind*2.2;
+
+                float cloud=smoothstep(
+                    .49,.67,fbm(q)
+                );
+
+                cloud*=.49+
+                    fbm(p*28.0+wind);
+
+                float light=max(
+                    dot(
+                        normalize(vNormal),
+                        uLight
+                    ),
+                    0.0
+                );
+
+                vec3 col=mix(
+                    vec3(.025,.056,.13),
+                    vec3(.85,.92,.97),
+                    light
+                );
+
+                gl_FragColor=vec4(
+                    col,cloud*.85
+                );
+
+                #include <colorspace_fragment>
+            }
+        `
+    });
+
+    return ball(
+        parent,
+        radius*1.012,
+        mat,
+        MOBILE?64:112
+    );
+}
+
+function makePlanet(
+    name,kind,radius,orbit,
+    phase,tilt,color,mu
+){
+
+    const group=new THREE.Group();
+
+    scene.add(group);
+
+    const mesh=ball(
+        group,
+        radius,
+        planetMaterial(
+            kind,kind*4.3+1.7
+        ),
+        MOBILE?80:128
+    );
+
+    addAtmosphere(
+        group,radius,color
+    );
+
+    const planet={
+
+        name,kind,radius,orbit,
+        phase,tilt,mu,group,mesh,
+
+        position:group.position,
+
+        velocity:new V(),
+
+        omega:Math.sqrt(
+            CFG.holeMu/
+            Math.pow(orbit,3)
+        ),
+
+        clouds:null,
+
+        atmosphere:radius*.07
+    };
+
+    if(kind===0){
+
+        planet.clouds=addClouds(
+            group,radius
+        );
+    }
+
+    planets.push(planet);
+
+    bodies.push(planet);
+
+    navigation.push(planet);
+
+    return planet;
+}
+
+const aurelia=makePlanet(
+    "AURELIA",0,
+    5200,135000,
+    PI/2,.024,
+    0x398fff,
+    1300000
+);
+
+const chronos=makePlanet(
+    "CHRONOS",1,
+    7800,95000,
+    2.45,.085,
+    0xe6ad65,
+    4800000
+);
+
+const hyperion=makePlanet(
+    "HYPERION",2,
+    9500,205000,
+    .52,.055,
+    0xff8a43,
+    11000000
+);
+
+const vulcan=makePlanet(
+    "VULCAN",3,
+    3200,65000,
+    4.25,.12,
+    0xff4215,
+    700000
+);
+
+const nereid=makePlanet(
+    "NEREID",4,
+    6100,300000,
+    5.58,.18,
+    0x32eaff,
+    2100000
+);
+
+// =====================================================
+// КОЛЬЦА CHRONOS
+// =====================================================
+
+const ringMat=new THREE.ShaderMaterial({
+
+    transparent:true,
+
+    depthWrite:false,
+
+    side:THREE.DoubleSide,
+
+    uniforms:{
+
+        uRadius:{
+            value:chronos.radius
+        }
+    },
+
+    vertexShader:`
+
+        varying vec3 loc;
+
+        void main(){
+
+            loc=position;
+
+            gl_Position=
+                projectionMatrix*
+                modelViewMatrix*
+                vec4(position,1.0);
+        }
+    `,
+
+    fragmentShader:`
+
+        varying vec3 loc;
+
+        uniform float uRadius;
+
+        void main(){
+
+            float r=
+                length(loc.xy)/
+                uRadius;
+
+            float t=
+                (r-1.2)/1.25;
+
+            float lines=
+                .53+
+                .18*sin(t*280.0)+
+                .12*sin(t*690.0)+
+                .08*sin(t*1280.0);
+
+            float broad=
+                .5+.5*sin(t*27.0);
+
+            float gaps=
+                smoothstep(
+                    .004,.023,
+                    abs(t-.56)
+                )*
+                smoothstep(
+                    .001,.011,
+                    abs(t-.78)
+                );
+
+            float edge=
+                smoothstep(
+                    0.0,.04,t
+                )*
+                (
+                    1.0-smoothstep(
+                        .93,1.0,t
+                    )
+                );
+
+            float opacity=
+                (.27+lines*.76)*
+                (.58+broad*.42)*
+                gaps*edge;
+
+            vec3 col=mix(
+                vec3(.19,.12,.075),
+                vec3(.85,.67,.44),
+                lines
+            );
+
+            gl_FragColor=vec4(
+                col,opacity
+            );
+
+            #include <colorspace_fragment>
+        }
+    `
+});
+
+const rings=new THREE.Mesh(
+
+    new THREE.RingGeometry(
+        chronos.radius*1.2,
+        chronos.radius*2.45,
+        MOBILE?160:288,
+        10
+    ),
+
+    ringMat
+);
+
+rings.rotation.x=-1.14;
+rings.rotation.y=.32;
+
+chronos.group.add(rings);
+
+// =====================================================
+// СПУТНИКИ
+// =====================================================
+
+function makeMoon(
+    parent,name,radius,
+    orbit,phase,tilt,ice
+){
+
+    const group=new THREE.Group();
+
+    scene.add(group);
+
+    const mesh=ball(
+        group,radius,
+        planetMaterial(
+            ice?6:5,
+            15+rnd()*50
+        ),
+        MOBILE?40:64
+    );
+
+    const moon={
+
+        parent,name,radius,
+        orbit,phase,tilt,
+        group,mesh,
+
+        position:group.position,
+
+        velocity:new V(),
+
+        omega:Math.sqrt(
+            parent.mu/
+            Math.pow(orbit,3)
+        ),
+
+        mu:radius*radius*.008,
+
+        moon:true
+    };
+
+    moons.push(moon);
+
+    bodies.push(moon);
+}
+
+makeMoon(aurelia,"SELENE",790,12800,.9,.15,false);
+
+makeMoon(hyperion,"IO",780,13500,.12,.07,false);
+
+makeMoon(hyperion,"EUROPA",860,15800,1.1,.15,true);
+
+makeMoon(hyperion,"GANYMEDE",1320,18400,2.3,.08,false);
+
+makeMoon(hyperion,"CALLISTO",1180,21300,3.4,.12,false);
+
+makeMoon(hyperion,"ELARA",640,24200,4.5,.18,true);
+
+makeMoon(hyperion,"LYSITHEA",560,27300,5.7,.24,false);
+
+// =====================================================
+// СТАНЦИЯ ODYSSEY
+// =====================================================
+
+const armor=standard(
+    0xc9d6e7,.65,.29
+);
+
+const dark=standard(
+    0x263448,.8,.34
+);
+
+const black=standard(
+    0x0b1524,.76,.38
+);
+
+const blue=standard(
+    0x235e99,.58,.32
+);
+
+const cyan=basic(0x65efff);
+
+const white=basic(0xeaffff);
+
+const green=basic(0x49ff92);
+
+const gold=basic(0xffba59);
+
+const stationGroup=new THREE.Group();
+
+scene.add(stationGroup);
+
+const stationRotor=new THREE.Group();
+
+stationGroup.add(stationRotor);
+
+const station={
+
+    name:"ODYSSEY STATION",
+
+    position:stationGroup.position,
+
+    velocity:new V(),
+
+    radius:360,
+
+    orbit:10500,
+
+    phase:2.1,
+
+    tilt:.1,
+
+    omega:Math.sqrt(
+        aurelia.mu/
+        Math.pow(10500,3)
+    ),
+
+    station:true
+};
+
+for(const radius of [180,295]){
+
+    const ring=new THREE.Mesh(
+
+        new THREE.TorusGeometry(
+            radius,16,10,96
+        ),
+
+        armor
+    );
+
+    stationRotor.add(ring);
+
+    const lit=new THREE.Mesh(
+
+        new THREE.TorusGeometry(
+            radius,2.7,6,96
+        ),
+
+        cyan
+    );
+
+    lit.position.z=16;
+
+    stationRotor.add(lit);
+}
+
+for(let i=0;i<12;i++){
+
+    const a=TAU*i/12;
+
+    const arm=box(
+        stationRotor,dark,
+        Math.cos(a)*145,
+        Math.sin(a)*145,
+        0,
+        290,18,24
+    );
+
+    arm.rotation.z=a;
+
+    const module=box(
+        stationRotor,armor,
+        Math.cos(a)*295,
+        Math.sin(a)*295,
+        0,
+        64,42,83
+    );
+
+    module.rotation.z=a;
+
+    const lamp=box(
+        stationRotor,
+        i%3?cyan:gold,
+        Math.cos(a)*295,
+        Math.sin(a)*295,
+        43,
+        41,8,5
+    );
+
+    lamp.rotation.z=a;
+}
+
+box(
+    stationGroup,armor,
+    0,0,0,
+    105,105,255
+);
+
+box(
+    stationGroup,dark,
+    0,0,132,
+    85,72,22
+);
+
+box(
+    stationGroup,cyan,
+    0,0,145,
+    67,45,4
+);
+
+for(const side of [-1,1]){
+
+    box(
+        stationGroup,dark,
+        side*165,0,-85,
+        285,14,18
+    );
+
+    for(let i=0;i<4;i++){
+
+        box(
+            stationGroup,blue,
+            side*(120+i*48),
+            0,-85,
+            40,190,7
+        );
+    }
+}
+
+navigation.push(station);
+navigation.push(abyss);
+
+for(const moon of moons){
+    navigation.push(moon);
+}
+
+const solidBodies=[
+    ...bodies,
+    station
+];
+
+function orbitPosition(body,time,parent=null){
+
+    const a=
+        body.phase+
+        time*body.omega;
+
+    const c=Math.cos(a);
+    const s=Math.sin(a);
+
+    const ci=Math.cos(body.tilt);
+    const si=Math.sin(body.tilt);
+
+    body.position.set(
+        c*body.orbit,
+        s*body.orbit*si,
+        s*body.orbit*ci
+    );
+
+    body.velocity.set(
+        -s*body.orbit*body.omega,
+        c*body.orbit*body.omega*si,
+        c*body.orbit*body.omega*ci
+    );
+
+    if(parent){
+
+        body.position.add(
+            parent.position
+        );
+
+        body.velocity.add(
+            parent.velocity
+        );
+    }
+}
+
+function updateOrbits(time){
+
+    for(const p of planets){
+
+        orbitPosition(p,time);
+
+        p.mesh.rotation.y=
+            time*(p.kind===2?.008:.002);
+
+        if(p.clouds){
+
+            p.clouds.rotation.y=
+                time*.0033;
+
+            p.clouds.rotation.z=.07;
+        }
+    }
+
+    for(const m of moons){
+
+        orbitPosition(
+            m,time,m.parent
+        );
+
+        m.mesh.rotation.y=time*.006;
+    }
+
+    orbitPosition(
+        station,time,aurelia
+    );
+
+    stationRotor.rotation.z=time*.065;
+
+    stationGroup.rotation.y=.4;
+}
+
+updateOrbits(0);
+
+// =====================================================
+// КОРАБЛЬ
+// =====================================================
+
+const ship=new THREE.Group();
+
+shipScene.add(ship);
+
+ship.position.set(
+    0,-1.04,-4.6
+);
+
+ship.scale.setScalar(.87);
+
+const glassMat=standard(
+    0x05274a,.72,.12
+);
+
+glassMat.emissive.setHex(
+    0x003b65
+);
+
+function hull(sections,material){
+
+    const vertices=[];
+    const indices=[];
+
+    for(const [z,w,h,y] of sections){
+
+        vertices.push(
+
+            -w*.65,y+h,z,
+
+            w*.65,y+h,z,
+
+            w,y,z,
+
+            w*.7,y-h,z,
+
+            -w*.7,y-h,z,
+
+            -w,y,z
+        );
+    }
+
+    for(let i=0;i<sections.length-1;i++){
+
+        for(let j=0;j<6;j++){
+
+            const a=i*6+j;
+
+            const b=i*6+(j+1)%6;
+
+            indices.push(
+                a,b,a+6,
+                b,b+6,a+6
+            );
+        }
+    }
+
+    const last=
+        (sections.length-1)*6;
+
+    for(let i=1;i<5;i++){
+
+        indices.push(
+            0,i+1,i,
+            last,last+i,last+i+1
+        );
+    }
+
+    const geo=
+        new THREE.BufferGeometry();
+
+    geo.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+            vertices,3
+        )
+    );
+
+    geo.setIndex(indices);
+
+    geo.computeVertexNormals();
+
+    const mat=material.clone();
+
+    mat.side=THREE.DoubleSide;
+
+    ship.add(
+        new THREE.Mesh(geo,mat)
+    );
+}
+
+hull([
+
+    [-2.2,.045,.035,.02],
+
+    [-1.2,.22,.105,.025],
+
+    [-.36,.37,.19,.02],
+
+    [.4,.46,.205,0],
+
+    [1.03,.37,.16,-.025]
+
+],armor);
+
+hull([
+
+    [-1.38,.04,.035,.11],
+
+    [-.79,.17,.14,.17],
+
+    [-.18,.205,.175,.18],
+
+    [.12,.15,.1,.17]
+
+],glassMat);
+
+const engines=[];
+
+for(const side of [-1,1]){
+
+    const shape=new THREE.Shape();
+
+    shape.moveTo(.18,-1.12);
+
+    shape.lineTo(.45,-.87);
+
+    shape.lineTo(2.02,.64);
+
+    shape.lineTo(1.89,1.03);
+
+    shape.lineTo(.96,.84);
+
+    shape.lineTo(.27,.57);
+
+    shape.closePath();
+
+    const wing=new THREE.Mesh(
+
+        new THREE.ExtrudeGeometry(
+
+            shape,{
+
+                depth:.075,
+
+                bevelEnabled:true,
+
+                bevelThickness:.022,
+
+                bevelSize:.025,
+
+                bevelSegments:1
+            }
+        ),
+
+        armor
+    );
+
+    wing.rotation.x=PI/2;
+
+    wing.scale.x=side;
+
+    ship.add(wing);
+
+    const stripe=box(
+        ship,blue,
+        side*1.07,.037,.06,
+        .15,.028,1.68
+    );
+
+    stripe.rotation.y=side*.78;
+
+    const lit=box(
+        ship,cyan,
+        side*1.29,.063,.38,
+        .024,.018,1.35
+    );
+
+    lit.rotation.y=side*.78;
+
+    box(
+        ship,dark,
+        side*.54,.01,.25,
+        .26,.23,1.28
+    );
+
+    box(
+        ship,dark,
+        side*1.42,.045,.26,
+        .145,.14,.98
+    );
+
+    box(
+        ship,black,
+        side*1.42,.045,-.32,
+        .097,.095,.48
+    );
+
+    box(
+        ship,green,
+        side*1.42,.045,-.57,
+        .078,.07,.05
+    );
+
+    for(let i=0;i<5;i++){
+
+        box(
+            ship,black,
+            side*.54,.14,.14+i*.115,
+            .17,.024,.045
+        );
+    }
+
+    const fin=box(
+        ship,dark,
+        side*.57,.31,.61,
+        .065,.54,.59
+    );
+
+    fin.rotation.x=-.35;
+
+    fin.rotation.z=side*.2;
+
+    box(
+        ship,cyan,
+        side*.54,.59,.54,
+        .042,.023,.31
+    );
+
+    const nav=glow(
+        side<0?
+        0xff3959:
+        0x32ffb3,
+        .23,.85
+    );
+
+    nav.position.set(
+        side*1.91,.075,.94
+    );
+
+    ship.add(nav);
+}
+
+function engine(x,r){
+
+    const body=new THREE.Mesh(
+
+        new THREE.CylinderGeometry(
+            r,r*1.16,.5,16
+        ),
+
+        dark
+    );
+
+    body.rotation.x=PI/2;
+
+    body.position.set(
+        x,-.06,.88
+    );
+
+    ship.add(body);
+
+    for(const [radius,mat,z] of [
+
+        [r*.95,black,1.14],
+
+        [r*.77,cyan,1.17],
+
+        [r*.48,white,1.19]
+
+    ]){
+
+        const disk=new THREE.Mesh(
+
+            new THREE.CircleGeometry(
+                radius,24
+            ),
+
+            mat
+        );
+
+        disk.position.set(
+            x,-.06,z
+        );
+
+        ship.add(disk);
+    }
+
+    const halo=glow(
+        0x009dff,r*6,.9
+    );
+
+    halo.position.set(
+        x,-.06,1.23
+    );
+
+    ship.add(halo);
+
+    const core=glow(
+        0x7dffff,r*3.7,1
+    );
+
+    core.position.set(
+        x,-.06,1.25
+    );
+
+    ship.add(core);
+
+    engines.push({
+        halo,core,r
+    });
+}
+
+engine(-.53,.18);
+engine(.53,.18);
+engine(0,.21);
+
+// =====================================================
+// КАБИНА
+// =====================================================
+
+const cockpit=new THREE.Group();
+
+cockpit.visible=false;
+
+shipScene.add(cockpit);
+
+for(const side of [-1,1]){
+
+    const pillar=box(
+        cockpit,dark,
+        side*.92,.03,-1.13,
+        .085,1.65,.15
+    );
+
+    pillar.rotation.z=side*.29;
+
+    const edge=box(
+        cockpit,black,
+        side*.66,-.59,-1.12,
+        .92,.23,.24
+    );
+
+    edge.rotation.z=side*.12;
+
+    const lit=box(
+        cockpit,cyan,
+        side*.65,-.478,-1.13,
+        .74,.009,.012
+    );
+
+    lit.rotation.z=side*.12;
+
+    for(let i=0;i<8;i++){
+
+        box(
+            cockpit,
+            i===5?green:cyan,
+            side*(.33+i*.068),
+            -.526,-.98,
+            .032,.012,.012
+        );
+    }
+}
+
+box(
+    cockpit,black,
+    0,-.72,-1.1,
+    2.8,.29,.3
+);
+
+// =====================================================
+// СОСТОЯНИЕ ИГРЫ
+// =====================================================
+
+const position=new V(
+    -12500,5400,164000
+);
+
+const previous=position.clone();
+
+const velocity=new V();
+
+const forward=new V(0,0,-1);
+
+const orientation=new Q();
+
+const axisX=new V(1,0,0);
+const axisY=new V(0,1,0);
+const axisZ=new V(0,0,1);
+
+const stepQ=new Q();
+
+const temp=new V();
+
+const tmp=new V();
+
+const gravity=new V();
+
+const desired=new V();
+
+const keys={};
+
+let playing=false;
+let firing=false;
+let docked=false;
+let firstPerson=false;
+let assistance=true;
+let autoAim=false;
+let hudVisible=true;
+
+let gameTime=0;
+let elapsed=0;
+
+let mouseX=0;
+let mouseY=0;
+
+let yaw=0;
+let pitch=0;
+let roll=0;
+
+let throttle=.3;
+let cruise=0;
+
+let targetIndex=0;
+
+let shield=maxShield();
+let shieldDelay=0;
+let damageFade=0;
+
+let heat=0;
+let overheat=0;
+let fireTimer=0;
+let sinceShot=0;
+let hitTimer=0;
+
+let scanTime=0;
+let scanCooldown=0;
+
+let jumpActive=false;
+let jumpTime=0;
+let jumpCooldown=0;
+let jumpDistance=0;
+let jumpProgress=0;
+let jumpVisual=0;
+
+const jumpDirection=new V();
+
+let atmosphericHeat=0;
+let gravityStrength=0;
+
+let notice="";
+let noticeTime=0;
+
+let rockTimer=2;
+let enemyTimer=18;
+
+const objects=[];
+const enemies=[];
+const pickups=[];
+const beams=[];
+const effects=[];
+
+let mobileCruise=false;
+
+function notify(text,duration=1.8){
+
+    notice=text;
+
+    noticeTime=duration;
+}
+
+function selected(){
+
+    return navigation[targetIndex];
+}
+
+function lookAtTarget(target){
+
+    const matrix=new THREE.Matrix4();
+
+    matrix.lookAt(
+        position,
+        target.position,
+        axisY
+    );
+
+    orientation.setFromRotationMatrix(
+        matrix
+    );
+
+    forward.set(0,0,-1)
+        .applyQuaternion(
+            orientation
+        );
+}
+
+lookAtTarget(aurelia);
+
+function nextTarget(){
+
+    targetIndex=
+        (targetIndex+1)%
+        navigation.length;
+
+    autoAim=false;
+
+    notify(
+        "ЦЕЛЬ // "+selected().name,
+        1.3
+    );
+
+    tone(430,710,.14,.03);
+}
+
+function selectAbyss(){
+
+    targetIndex=
+        navigation.indexOf(abyss);
+
+    autoAim=true;
+
+    yaw=pitch=0;
+
+    notify("ABYSS // НАВЕДЕНИЕ");
+}
+
+function toggleAim(){
+
+    autoAim=!autoAim;
+
+    yaw=pitch=0;
+
+    notify(
+        autoAim?
+        "НАВЕДЕНИЕ // "+selected().name:
+        "РУЧНОЕ УПРАВЛЕНИЕ"
+    );
+}
+
+function toggleAssist(){
+
+    assistance=!assistance;
+
+    if(!assistance){
+
+        throttle=0;
+
+        mobileCruise=false;
+
+        keys.ShiftLeft=false;
+    }
+
+    notify(
+        assistance?
+        "СТАБИЛИЗАЦИЯ ON":
+        "ИНЕРЦИОННЫЙ РЕЖИМ"
+    );
+}
+
+function resetFlight(){
+
+    position.copy(
+        aurelia.position
+    ).add(
+        new V(-12500,2200,29000)
+    );
+
+    previous.copy(position);
+
+    velocity.set(0,0,0);
+
+    yaw=pitch=roll=0;
+
+    mouseX=mouseY=0;
+
+    throttle=.25;
+
+    cruise=0;
+
+    jumpActive=false;
+
+    jumpTime=0;
+
+    jumpVisual=0;
+
+    jumpCooldown=0;
+
+    shield=maxShield();
+
+    shieldDelay=0;
+
+    damageFade=0;
+
+    heat=0;
+
+    overheat=0;
+
+    firing=false;
+
+    assistance=true;
+
+    autoAim=false;
+
+    docked=false;
+
+    mobileCruise=false;
+
+    atmosphericHeat=0;
+
+    targetIndex=0;
+
+    for(const key in keys){
+        keys[key]=false;
+    }
+
+    $("dock").style.display="none";
+
+    lookAtTarget(aurelia);
+
+    clearLocal();
+
+    populate();
+}
+
+function takeDamage(amount){
+
+    if(docked||jumpActive)return;
+
+    shield=Math.max(
+        0,shield-amount
+    );
+
+    shieldDelay=5;
+
+    damageFade=.6;
+
+    tone(135,45,.26,.055,"triangle");
+
+    if(shield<=0){
+
+        resetFlight();
+
+        notify(
+            "КОРАБЛЬ ПОТЕРЯН // ЭВАКУАЦИЯ",
+            3
+        );
+    }
+}
+
+// =====================================================
+// ГРАВИТАЦИЯ
+// =====================================================
+
+const gravityTemp=new V();
+
+function gravityAt(pos,out){
+
+    out.set(0,0,0);
+
+    for(const body of bodies){
+
+        gravityTemp.copy(
+            body.position
+        ).sub(pos);
+
+        const r2=Math.max(
+            gravityTemp.lengthSq(),
+            body.radius*body.radius
+        );
+
+        const r=Math.sqrt(r2);
+
+        out.addScaledVector(
+
+            gravityTemp,
+
+            body.mu/(r2*r)
+        );
+    }
+
+    return out;
+}
+
+const rayTemp=new V();
+
+function raySphere(
+    origin,dir,center,radius
+){
+
+    const oc=rayTemp.copy(
+        origin
+    ).sub(center);
+
+    const b=oc.dot(dir);
+
+    const c=
+        oc.lengthSq()-
+        radius*radius;
+
+    if(c<=0){
+
+        return b<0?
+            0:Infinity;
+    }
+
+    const disc=b*b-c;
+
+    if(disc<0)return Infinity;
+
+    const t=-b-Math.sqrt(disc);
+
+    return t>=0?
+        t:Infinity;
+}
+
+function enterOrbit(){
+
+    if(jumpActive||docked)return;
+
+    const body=selected();
+
+    if(body.station){
+
+        notify("ВЫБЕРИТЕ ПЛАНЕТУ");
+
+        return;
+    }
+
+    const radial=new V()
+        .copy(position)
+        .sub(body.position);
+
+    const distance=radial.length();
+
+    if(
+        !body.hole&&
+        distance>body.radius*3.3
+    ){
+
+        notify(
+            "ПОДЛЕТИТЕ БЛИЖЕ К ЦЕЛИ"
+        );
+
+        return;
+    }
+
+    if(distance<body.radius*1.08){
+
+        notify(
+            "СЛИШКОМ НИЗКАЯ ВЫСОТА"
+        );
+
+        return;
+    }
+
+    radial.normalize();
+
+    const tangent=new V()
+        .crossVectors(
+            axisY,radial
+        );
+
+    if(tangent.lengthSq()<.001){
+
+        tangent.crossVectors(
+            axisX,radial
+        );
+    }
+
+    tangent.normalize();
+
+    const orbitalSpeed=
+        Math.sqrt(body.mu/distance);
+
+    velocity.copy(
+        body.velocity
+    ).addScaledVector(
+        tangent,orbitalSpeed
+    );
+
+    assistance=false;
+
+    throttle=0;
+
+    cruise=0;
+
+    autoAim=false;
+
+    mobileCruise=false;
+
+    keys.ShiftLeft=false;
+
+    notify(
+        "ОРБИТА // "+
+        orbitalSpeed.toFixed(1)+
+        " КМ/С",
+        2.5
+    );
+
+    tone(350,700,.32,.04);
+}
+
+// =====================================================
+// ГИПЕРПРОСТРАНСТВЕННЫЙ РЫВОК
+// =====================================================
+
+const jumpTemp=new V();
+
+function jumpLimit(
+    origin,direction,requested
+){
+
+    let distance=requested;
+
+    for(const body of solidBodies){
+
+        const padding=
+            body.hole?4500:
+            body.station?750:
+            Math.max(
+                250,
+                body.radius*.12
+            );
+
+        const safe=
+            body.radius+padding;
+
+        jumpTemp.copy(origin)
+            .sub(body.position);
+
+        if(
+            jumpTemp.lengthSq()<
+            safe*safe
+        ){
+
+            if(
+                jumpTemp.dot(direction)>=0
+            ){
+                continue;
+            }
+
+            return 0;
+        }
+
+        const t=raySphere(
+            origin,direction,
+            body.position,safe
+        );
+
+        if(t<distance){
+
+            distance=Math.max(
+                0,t-35
+            );
+        }
+    }
+
+    return distance;
+}
+
+function beginJump(){
+
+    if(
+        jumpActive||
+        docked
+    )return;
+
+    if(jumpCooldown>0){
+
+        notify(
+            "ПРИВОД ЗАРЯЖАЕТСЯ"
+        );
+
+        return;
+    }
+
+    jumpDirection.copy(
+        forward
+    ).normalize();
+
+    const distance=jumpLimit(
+        position,
+        jumpDirection,
+        jumpRange()
+    );
+
+    if(distance<500){
+
+        notify(
+            "ТРАЕКТОРИЯ ЗАБЛОКИРОВАНА"
+        );
+
+        return;
+    }
+
+    jumpActive=true;
+
+    jumpDistance=distance;
+
+    jumpTime=0;
+
+    jumpProgress=0;
+
+    jumpVisual=0;
+
+    autoAim=false;
+
+    assistance=true;
+
+    cruise=0;
+
+    mobileCruise=false;
+
+    keys.ShiftLeft=false;
+
+    firing=false;
+
+    mouseX=mouseY=0;
+
+    yaw=pitch=roll=0;
+
+    notify(
+        "ГИПЕРПРОСТРАНСТВЕННЫЙ ПОЛЁТ",
+        1.6
+    );
+
+    tone(75,410,1.65,.045);
+
+    tone(
+        110,640,
+        1.25,.026,
+        "triangle"
+    );
+
+    if(MOBILE&&navigator.vibrate){
+
+        navigator.vibrate(25);
+    }
+}
+
+function finishJump(interrupted=false){
+
+    jumpActive=false;
+
+    jumpVisual=0;
+
+    jumpCooldown=CFG.jumpCooldown;
+
+    velocity.copy(
+        jumpDirection
+    ).multiplyScalar(
+        interrupted?
+        0:throttle*normalSpeed()
+    );
+
+    previous.copy(position);
+
+    cruise=0;
+
+    mouseX=mouseY=0;
+
+    if(interrupted){
+
+        throttle=0;
+
+        notify(
+            "ГИПЕРПОЛЁТ ПРЕРВАН",
+            1.5
+        );
+
+    }else{
+
+        notify(
+            "ПЕРЕМЕЩЕНИЕ // "+
+            Math.round(
+                jumpDistance
+            ).toLocaleString("ru-RU")+
+            " КМ",
+            2
+        );
+    }
+
+    tone(360,85,.85,.04);
+
+    clearLocal();
+
+    populate();
+}
+
+function updateJump(dt){
+
+    previous.copy(position);
+
+    jumpTime+=dt;
+
+    const t=Math.min(
+        1,
+        jumpTime/CFG.jumpDuration
+    );
+
+    const progress=
+        t-Math.sin(TAU*t)/TAU;
+
+    const travel=
+        (progress-jumpProgress)*
+        jumpDistance;
+
+    const available=jumpLimit(
+        position,
+        jumpDirection,
+        travel
+    );
+
+    position.addScaledVector(
+        jumpDirection,available
+    );
+
+    if(available+.01<travel){
+
+        finishJump(true);
+
+        return;
+    }
+
+    jumpProgress=progress;
+
+    const speed=
+        jumpDistance/
+        CFG.jumpDuration*
+        (1-Math.cos(TAU*t));
+
+    velocity.copy(
+        jumpDirection
+    ).multiplyScalar(speed);
+
+    jumpVisual=Math.sin(PI*t);
+
+    if(t>=1){
+
+        finishJump();
+    }
+}
+
+// =====================================================
+// МОБИЛЬНЫЕ ДАТЧИКИ
+// =====================================================
+
+let gyroEnabled=false;
+
+let gyroAvailable=false;
+
+let gyroListening=false;
+
+let gyroCalibrated=false;
+
+let gyroLast=0;
+
+let gyroX=0;
+let gyroY=0;
+
+let centerX=0;
+let centerY=0;
+
+let filteredX=0;
+let filteredY=0;
+
+let lastAngle=0;
+
+let touchPointer=null;
+
+let touchStartX=0;
+let touchStartY=0;
+
+let touchX=0;
+let touchY=0;
+
+function screenAngle(){
+
+    if(
+        screen.orientation&&
+        typeof screen.orientation.angle==="number"
+    ){
+
+        return screen.orientation.angle;
+    }
+
+    return Number(
+        window.orientation||0
+    );
+}
+
+function orientationEvent(e){
+
+    if(
+        !Number.isFinite(e.beta)||
+        !Number.isFinite(e.gamma)
+    )return;
+
+    const b=e.beta*PI/180;
+
+    const g=e.gamma*PI/180;
+
+    const a=screenAngle()*PI/180;
+
+    const gx=
+        Math.sin(g)*Math.cos(b);
+
+    const gy=-Math.sin(b);
+
+    const gz=
+        -Math.cos(g)*Math.cos(b);
+
+    const right=
+        gx*Math.cos(a)-
+        gy*Math.sin(a);
+
+    const up=
+        gx*Math.sin(a)+
+        gy*Math.cos(a);
+
+    gyroX=Math.atan2(
+        right,
+        Math.hypot(up,gz)
+    )*180/PI;
+
+    gyroY=Math.atan2(
+        -up,-gz
+    )*180/PI;
+
+    gyroAvailable=true;
+
+    gyroLast=performance.now();
+
+    if(!gyroCalibrated){
+
+        centerX=gyroX;
+        centerY=gyroY;
+
+        gyroCalibrated=true;
+    }
+}
+
+async function enableGyro(){
+
+    if(
+        !window.isSecureContext||
+        !window.DeviceOrientationEvent
+    ){
+
+        gyroEnabled=false;
+
+        return false;
+    }
+
+    try{
+
+        if(
+            typeof DeviceOrientationEvent
+                .requestPermission==="function"
+        ){
+
+            const permission=
+                await DeviceOrientationEvent
+                    .requestPermission();
+
+            if(permission!=="granted"){
+
+                gyroEnabled=false;
+
+                return false;
+            }
+        }
+
+        if(!gyroListening){
+
+            window.addEventListener(
+                "deviceorientation",
+                orientationEvent,
+                true
+            );
+
+            gyroListening=true;
+        }
+
+        gyroEnabled=true;
+
+        gyroCalibrated=false;
+
+        lastAngle=screenAngle();
+
+        setTimeout(()=>{
+
+            if(
+                gyroEnabled&&
+                (
+                    !gyroAvailable||
+                    performance.now()-gyroLast>1800
+                )
+            ){
+
+                gyroEnabled=false;
+
+                notify(
+                    "ДЖОЙСТИК // УПРАВЛЕНИЕ ПАЛЬЦЕМ",
+                    2
+                );
+            }
+
+        },2300);
+
+        return true;
+
+    }catch(e){
+
+        gyroEnabled=false;
+
+        return false;
+    }
+}
+
+function calibrate(){
+
+    if(
+        !gyroAvailable||
+        performance.now()-gyroLast>1800
+    ){
+
+        notify(
+            "ДАТЧИК НЕДОСТУПЕН"
+        );
+
+        return;
+    }
+
+    centerX=gyroX;
+    centerY=gyroY;
+
+    filteredX=filteredY=0;
+
+    gyroCalibrated=true;
+
+    mouseX=mouseY=0;
+
+    yaw=pitch=0;
+
+    notify(
+        "КАЛИБРОВКА ВЫПОЛНЕНА",
+        1.2
+    );
+
+    if(navigator.vibrate){
+
+        navigator.vibrate(16);
+    }
+}
+
+function deadZone(value){
+
+    const magnitude=Math.abs(value);
+
+    if(
+        magnitude<CFG.gyroDeadZone
+    )return 0;
+
+    const normalized=clamp(
+
+        (
+            magnitude-
+            CFG.gyroDeadZone
+        )/
+
+        (
+            CFG.gyroMaxAngle-
+            CFG.gyroDeadZone
+        ),
+
+        0,1
+    );
+
+    return Math.sign(value)*
+        Math.pow(normalized,1.35);
+}
+
+function updateMobileInput(dt){
+
+    if(!MOBILE)return;
+
+    const angle=screenAngle();
+
+    if(angle!==lastAngle){
+
+        lastAngle=angle;
+
+        gyroCalibrated=false;
+
+        filteredX=filteredY=0;
+    }
+
+    let x=0;
+    let y=0;
+
+    if(
+        gyroEnabled&&
+        gyroAvailable&&
+        gyroCalibrated&&
+        performance.now()-gyroLast<1500
+    ){
+
+        const dx=
+            ((gyroX-centerX+540)%360)-180;
+
+        const dy=
+            ((gyroY-centerY+540)%360)-180;
+
+        x=deadZone(dx);
+
+        y=deadZone(dy);
+
+        if(CFG.invertYaw)x*=-1;
+    }
+
+    if(touchPointer!==null){
+
+        x=touchX;
+
+        y=touchY;
+    }
+
+    if(CFG.invertPitch)y*=-1;
+
+    const amount=
+        1-Math.exp(
+            -CFG.gyroSmoothing*dt
+        );
+
+    filteredX=lerp(
+        filteredX,x,amount
+    );
+
+    filteredY=lerp(
+        filteredY,y,amount
+    );
+
+    if(autoAim){
+
+        if(
+            touchPointer!==null||
+            Math.abs(x)>.55||
+            Math.abs(y)>.55
+        ){
+
+            autoAim=false;
+
+        }else{
+
+            return;
+        }
+    }
+
+    mouseX+=
+        filteredX*
+        CFG.gyroSensitivity*
+        dt/CFG.sensitivity;
+
+    mouseY+=
+        filteredY*
+        CFG.gyroSensitivity*
+        dt/CFG.sensitivity;
+}
+
+// =====================================================
+// УПРАВЛЕНИЕ ПОЛЁТОМ
+// =====================================================
+
+const aimMatrix=new THREE.Matrix4();
+
+const aimQ=new Q();
+
+function updateOrientation(dt){
+
+    updateMobileInput(dt);
+
+    if(autoAim){
+
+        aimMatrix.lookAt(
+            position,
+            selected().position,
+            axisY
+        );
+
+        aimQ.setFromRotationMatrix(
+            aimMatrix
+        );
+
+        orientation.rotateTowards(
+            aimQ,dt*.85
+        );
+    }
+
+    yaw+=
+        -mouseX*
+        CFG.sensitivity*11;
+
+    pitch+=
+        mouseY*
+        CFG.sensitivity*11;
+
+    mouseX=mouseY=0;
+
+    yaw=clamp(yaw,-2.8,2.8);
+
+    pitch=clamp(pitch,-2.8,2.8);
+
+    const rollInput=
+        (keys.KeyA?1:0)-
+        (keys.KeyD?1:0);
+
+    roll=lerp(
+        roll,
+        rollInput*1.65,
+        1-Math.exp(-5*dt)
+    );
+
+    const steer=1-cruise*.7;
+
+    orientation.multiply(
+
+        stepQ.setFromAxisAngle(
+            axisY,yaw*dt*steer
+        )
+    );
+
+    orientation.multiply(
+
+        stepQ.setFromAxisAngle(
+            axisX,pitch*dt*steer
+        )
+    );
+
+    orientation.multiply(
+
+        stepQ.setFromAxisAngle(
+            axisZ,roll*dt
+        )
+    );
+
+    orientation.normalize();
+
+    yaw*=Math.exp(-11*dt);
+
+    pitch*=Math.exp(-11*dt);
+
+    forward.set(0,0,-1)
+        .applyQuaternion(
+            orientation
+        );
+}
+
+function updateFlight(dt){
+
+    previous.copy(position);
+
+    if(docked){
+
+        position.copy(
+            station.position
+        ).add(
+            new V(0,30,540)
+        );
+
+        previous.copy(position);
+
+        velocity.copy(
+            station.velocity
+        );
+
+        return;
+    }
+
+    if(jumpActive){
+
+        updateJump(dt);
+
+        return;
+    }
+
+    updateOrientation(dt);
+
+    if(keys.KeyW)throttle+=dt*.49;
+
+    if(keys.KeyS)throttle-=dt*.49;
+
+    throttle=clamp(throttle,0,1);
+
+    const braking=!!keys.KeyX;
+
+    if(braking){
+
+        throttle=0;
+
+        assistance=true;
+    }
+
+    let cruising=(
+        keys.ShiftLeft||
+        keys.ShiftRight
+    )&&!braking;
+
+    atmosphericHeat=0;
+
+    for(const p of planets){
+
+        const altitude=
+            position.distanceTo(
+                p.position
+            )-p.radius;
+
+        if(altitude<p.atmosphere){
+
+            const depth=clamp(
+                1-altitude/p.atmosphere,
+                0,1
+            );
+
+            const relative=tmp.copy(
+                velocity
+            ).sub(
+                p.velocity
+            ).length();
+
+            atmosphericHeat=Math.max(
+                atmosphericHeat,
+                depth*clamp(
+                    relative/250,
+                    0,1
+                )
+            );
+
+            cruising=false;
+        }
+    }
+
+    cruise=lerp(
+
+        cruise,
+
+        cruising?1:0,
+
+        1-Math.exp(
+
+            -(cruising?
+                .45:
+                braking?3.2:1.15)*dt
+        )
+    );
+
+    if(cruise<.0001)cruise=0;
+
+    gravityAt(position,gravity);
+
+    gravityStrength=gravity.length();
+
+    const targetSpeed=lerp(
+        throttle*normalSpeed(),
+        cruiseSpeed(),
+        cruise
+    );
+
+    if(assistance||cruise>.01){
+
+        desired.copy(
+            forward
+        ).multiplyScalar(
+            braking?0:targetSpeed
+        );
+
+        const rate=
+            braking?2.9:
+            cruise>.03?.95:1.35;
+
+        velocity.lerp(
+            desired,
+            1-Math.exp(-rate*dt)
+        );
+
+    }else{
+
+        velocity.addScaledVector(
+            forward,
+            throttle*42*dt
+        );
+    }
+
+    const steps=Math.max(
+        1,Math.ceil(dt/.012)
+    );
+
+    const sub=dt/steps;
+
+    for(let i=0;i<steps;i++){
+
+        gravityAt(
+            position,gravity
+        );
+
+        velocity.addScaledVector(
+            gravity,sub*.5
+        );
+
+        position.addScaledVector(
+            velocity,sub
+        );
+
+        gravityAt(
+            position,gravity
+        );
+
+        velocity.addScaledVector(
+            gravity,sub*.5
+        );
+    }
+
+    if(position.length()<=abyss.radius){
+
+        resetFlight();
+
+        notify(
+            "ГОРИЗОНТ СОБЫТИЙ // СИГНАЛ ПОТЕРЯН",
+            3
+        );
+
+        return;
+    }
+
+    for(const body of solidBodies){
+
+        if(body.hole)continue;
+
+        const normal=temp.copy(
+            position
+        ).sub(body.position);
+
+        const distance=normal.length();
+
+        const minimum=
+            body.radius+
+            (body.station?65:14);
+
+        if(distance<minimum){
+
+            if(distance<.01){
+
+                normal.set(0,1,0);
+            }
+
+            normal.normalize();
+
+            const relative=tmp.copy(
+                velocity
+            ).sub(body.velocity);
+
+            const impact=Math.max(
+                0,-relative.dot(normal)
+            );
+
+            position.copy(
+                body.position
+            ).addScaledVector(
+                normal,minimum+1
+            );
+
+            velocity.copy(
+                body.velocity
+            );
+
+            throttle=0;
+
+            cruise=0;
+
+            mobileCruise=false;
+
+            keys.ShiftLeft=false;
+
+            assistance=true;
+
+            if(
+                impact>110&&
+                shieldDelay<1
+            ){
+
+                takeDamage(
+                    Math.min(
+                        35,impact*.04
+                    )
+                );
+            }
+
+            notify(
+                body.name+
+                " // ПРЕДЕЛ СБЛИЖЕНИЯ",
+                1.15
+            );
+        }
+    }
+
+    if(atmosphericHeat>.65){
+
+        velocity.multiplyScalar(
+            Math.exp(
+                -atmosphericHeat*.3*dt
+            )
+        );
+    }
+}
+
+// =====================================================
+// АСТЕРОИДЫ
+// =====================================================
+
+const rockGeos=[];
+
+for(let k=0;k<15;k++){
+
+    const geo=new THREE.IcosahedronGeometry(
+        1,k%3===0?2:1
+    );
+
+    const attr=geo.attributes.position;
+
+    const p=new V();
+
+    const phase=rnd()*10;
+
+    for(let i=0;i<attr.count;i++){
+
+        p.fromBufferAttribute(attr,i);
+
+        const offset=
+            1+
+            Math.sin(p.x*8+phase)*.14+
+            Math.cos(p.y*12+phase)*.12+
+            Math.sin(p.z*7+p.x*4)*.12+
+            Math.cos(p.z*14+p.y*5)*.065;
+
+        p.multiplyScalar(offset);
+
+        attr.setXYZ(
+            i,p.x,p.y,p.z
+        );
+    }
+
+    geo.computeVertexNormals();
+
+    geo.computeBoundingSphere();
+
+    rockGeos.push(geo);
+}
+
+const types=[
+
+    {
+        name:"КАМЕННЫЙ",
+        mat:standard(0x75685d,.16,.92),
+        color:0xc8aa87,
+        ore:3
+    },
+
+    {
+        name:"ЖЕЛЕЗНЫЙ",
+        mat:standard(0x737f8b,.78,.36),
+        color:0xb2d4ed,
+        ore:6
+    },
+
+    {
+        name:"ЛЕДЯНОЙ",
+        mat:standard(0x8bb5cd,.23,.25),
+        color:0x97e7ff,
+        ore:5
+    },
+
+    {
+        name:"КРИСТАЛЛ",
+        mat:standard(0x292337,.54,.46),
+        color:0xb45bff,
+        ore:16,
+        glow:true
+    },
+
+    {
+        name:"РАДИОАКТИВНЫЙ",
+        mat:standard(0x17483e,.36,.59),
+        color:0x32ff91,
+        ore:13,
+        glow:true
+    },
+
+    {
+        name:"ОБЛОМКИ",
+        mat:standard(0x8696a8,.8,.4),
+        color:0xffb568,
+        ore:4,
+        scrap:true
+    }
+];
+
+const crystalGeo=new THREE.OctahedronGeometry(1);
+
+const crystalMats=[
+    basic(0xb167ff),
+    basic(0x35ff92)
+];
+
+function spawnRock(initial=false){
+
+    if(
+        objects.length>=CFG.asteroidLimit
+    )return;
+
+    const roll=rnd();
+
+    const index=
+        roll<.34?0:
+        roll<.54?1:
+        roll<.69?2:
+        roll<.77?3:
+        roll<.84?4:5;
+
+    const type=types[index];
+
+    const group=new THREE.Group();
+
+    const radius=
+        type.scrap?
+        5+rnd()*11:
+        7+Math.pow(rnd(),1.8)*48;
+
+    if(type.scrap){
+
+        box(
+            group,armor,
+            0,0,0,
+            1.4,.18,.18
+        );
+
+        for(let i=0;i<4;i++){
+
+            box(
+                group,
+                i%2?blue:dark,
+                -.6+i*.4,0,0,
+                .34,.09,.95
+            );
+        }
+
+        box(
+            group,gold,
+            -.7,.08,0,
+            .14,.13,.3
+        );
+
+    }else{
+
+        const mesh=new THREE.Mesh(
+
+            rockGeos[
+                Math.floor(
+                    rnd()*rockGeos.length
+                )
+            ],
+
+            type.mat
+        );
+
+        mesh.scale.set(
+            .75+rnd()*.45,
+            .65+rnd()*.5,
+            .72+rnd()*.45
+        );
+
+        group.add(mesh);
+
+        if(type.glow){
+
+            const mat=crystalMats[
+                index===3?0:1
+            ];
+
+            for(let i=0;i<9;i++){
+
+                const crystal=new THREE.Mesh(
+                    crystalGeo,mat
+                );
+
+                crystal.position
+                    .randomDirection()
+                    .multiplyScalar(.87);
+
+                crystal.scale.set(
+                    .065+rnd()*.09,
+                    .17+rnd()*.32,
+                    .075+rnd()*.12
+                );
+
+                crystal.rotation.set(
+                    rnd()*PI,
+                    rnd()*PI,
+                    rnd()*PI
+                );
+
+                group.add(crystal);
+            }
+
+            group.add(
+                glow(
+                    type.color,3.5,.38
+                )
+            );
+        }
+    }
+
+    group.scale.setScalar(radius);
+
+    const depth=initial?
+        260+rnd()*1900:
+        1100+rnd()*2200;
+
+    const spawn=new V(
+        (rnd()-.5)*depth*1.4,
+        (rnd()-.5)*depth*.85,
+        -depth
+    );
+
+    if(rnd()<.23){
+
+        spawn.x*=.18;
+
+        spawn.y*=.18;
+    }
+
+    spawn.applyQuaternion(
+        orientation
+    ).add(position);
+
+    group.position.copy(spawn);
+
+    group.rotation.set(
+        rnd()*PI,
+        rnd()*PI,
+        rnd()*PI
+    );
+
+    scene.add(group);
+
+    objects.push({
+
+        group,
+
+        position:group.position,
+
+        radius,
+
+        type,
+
+        hp:
+            Math.ceil(radius/11)+
+            (index===1?2:0),
+
+        velocity:new V()
+            .randomDirection()
+            .multiplyScalar(
+                5+rnd()*35
+            ),
+
+        spin:new V()
+            .randomDirection()
+            .multiplyScalar(
+                .04+rnd()*.35
+            ),
+
+        life:95+rnd()*50
+    });
+}
+
+function clearLocal(){
+
+    for(const obj of [
+        ...objects,
+        ...enemies,
+        ...pickups
+    ]){
+
+        scene.remove(obj.group);
+
+        disposeSprites(obj.group);
+    }
+
+    objects.length=0;
+
+    enemies.length=0;
+
+    pickups.length=0;
+}
+
+function populate(){
+
+    for(let i=0;i<(MOBILE?7:10);i++){
+
+        spawnRock(true);
+    }
+
+    rockTimer=2;
+
+    enemyTimer=18;
+}
+
+populate();
+
+// =====================================================
+// ВЗРЫВЫ
+// =====================================================
+
+function explosion(
+    pos,size,color=0xff9b43
+){
+
+    const count=MOBILE?32:65;
+
+    const data=new Float32Array(
+        count*3
+    );
+
+    const speeds=[];
+
+    for(let i=0;i<count;i++){
+
+        speeds.push(
+
+            new V()
+                .randomDirection()
+                .multiplyScalar(
+                    size*(.6+rnd()*2.6)
+                )
+        );
+    }
+
+    const geo=new THREE.BufferGeometry();
+
+    geo.setAttribute(
+
+        "position",
+
+        new THREE.BufferAttribute(
+            data,3
+        )
+    );
+
+    const mat=new THREE.PointsMaterial({
+
+        color,
+
+        size:Math.max(
+            .4,size*.095
+        ),
+
+        transparent:true,
+
+        depthWrite:false,
+
+        blending:THREE.AdditiveBlending
+    });
+
+    const points=new THREE.Points(
+        geo,mat
+    );
+
+    points.position.copy(pos);
+
+    points.frustumCulled=false;
+
+    scene.add(points);
+
+    const halo=glow(
+        color,size*4.5,.76
+    );
+
+    halo.position.copy(pos);
+
+    scene.add(halo);
+
+    effects.push({
+
+        points,geo,mat,data,
+        speeds,halo,
+        age:0
+    });
+
+    tone(
+        115,25,.5,.075,
+        "triangle"
+    );
+}
+
+function updateEffects(dt){
+
+    for(let i=effects.length-1;i>=0;i--){
+
+        const e=effects[i];
+
+        e.age+=dt;
+
+        for(let j=0;j<e.speeds.length;j++){
+
+            const v=e.speeds[j];
+
+            e.data[j*3]+=v.x*dt;
+
+            e.data[j*3+1]+=v.y*dt;
+
+            e.data[j*3+2]+=v.z*dt;
+
+            v.multiplyScalar(
+                Math.exp(-1.6*dt)
+            );
+        }
+
+        e.geo.attributes
+            .position.needsUpdate=true;
+
+        e.mat.opacity=Math.max(
+            0,1-e.age
+        );
+
+        e.halo.material.opacity=Math.max(
+            0,.75-e.age*1.8
+        );
+
+        if(e.age>=1){
+
+            scene.remove(e.points);
+
+            scene.remove(e.halo);
+
+            e.geo.dispose();
+
+            e.mat.dispose();
+
+            e.halo.material.dispose();
+
+            effects.splice(i,1);
+        }
+    }
+}
+
+// =====================================================
+// РЕСУРСЫ
+// =====================================================
+
+const resourceGeo=
+    new THREE.OctahedronGeometry(2.8);
+
+const resourceMat=basic(0x6dffca);
+
+function dropResource(pos,amount){
+
+    const group=new THREE.Group();
+
+    group.add(
+        new THREE.Mesh(
+            resourceGeo,
+            resourceMat
+        )
+    );
+
+    group.add(
+        glow(0x32ffce,17,.74)
+    );
+
+    group.position.copy(pos);
+
+    scene.add(group);
+
+    pickups.push({
+
+        group,
+
+        amount,
+
+        life:65
+    });
+}
+
+function updatePickups(dt){
+
+    for(let i=pickups.length-1;i>=0;i--){
+
+        const p=pickups[i];
+
+        p.life-=dt;
+
+        p.group.rotation.y+=dt*1.2;
+
+        const distance=
+            p.group.position
+                .distanceTo(position);
+
+        if(distance<850){
+
+            const direction=temp
+                .copy(position)
+                .sub(p.group.position)
+                .normalize();
+
+            p.group.position
+                .addScaledVector(
+
+                    direction,
+
+                    Math.min(
+                        distance,
+                        dt*(180+distance*.8)
+                    )
+                );
+        }
+
+        if(distance<35){
+
+            profile.ore+=p.amount;
+
+            save();
+
+            notify(
+                "РЕСУРСЫ +"+
+                p.amount,
+                1.15
+            );
+
+            tone(
+                540,980,.23,.045
+            );
+
+            p.life=0;
+        }
+
+        if(
+            p.life<=0||
+            distance>5500
+        ){
+
+            scene.remove(p.group);
+
+            disposeSprites(p.group);
+
+            pickups.splice(i,1);
+        }
+    }
+}
+
+// =====================================================
+// ПРОТИВНИКИ
+// =====================================================
+
+const enemyArmor=standard(
+    0x492834,.7,.36
+);
+
+const enemyRed=basic(0xff3147);
+
+function spawnEnemy(){
+
+    if(
+        enemies.length>=(MOBILE?2:3)
+    )return;
+
+    const group=new THREE.Group();
+
+    box(
+        group,enemyArmor,
+        0,0,0,
+        9,4,23
+    );
+
+    box(
+        group,black,
+        0,2,3,
+        5,3,10
+    );
+
+    for(const side of [-1,1]){
+
+        const wing=box(
+            group,enemyArmor,
+            side*8,0,-2,
+            17,1.7,8
+        );
+
+        wing.rotation.y=side*.32;
+
+        box(
+            group,enemyRed,
+            side*11,.8,-2,
+            6,.45,1.8
+        );
+
+        const engine=glow(
+            0xff254c,12,.9
+        );
+
+        engine.position.set(
+            side*4,0,-11
+        );
+
+        group.add(engine);
+    }
+
+    group.position.set(
+        (rnd()-.5)*2100,
+        (rnd()-.5)*1100,
+        -1700-rnd()*1100
+    );
+
+    group.position.applyQuaternion(
+        orientation
+    ).add(position);
+
+    scene.add(group);
+
+    enemies.push({
+
+        group,
+
+        position:group.position,
+
+        velocity:new V(),
+
+        hp:9,
+
+        radius:18,
+
+        shot:1.3+rnd()*2,
+
+        phase:rnd()*TAU,
+
+        enemy:true
+    });
+
+    notify(
+        "ОБНАРУЖЕН ВРАЖЕСКИЙ КОРАБЛЬ",
+        2
+    );
+
+    tone(380,240,.3,.05);
+}
+
+// =====================================================
+// ЛАЗЕРЫ
+// =====================================================
+
+const beamGeo=
+    new THREE.CylinderGeometry(
+        1,1,1,7,1,true
+    );
+
+function beam(start,end,enemy=false){
+
+    const dir=new V()
+        .subVectors(end,start);
+
+    const length=dir.length();
+
+    if(length<.01)return;
+
+    dir.normalize();
+
+    const group=new THREE.Group();
+
+    group.position.copy(
+        start
+    ).lerp(end,.5);
+
+    group.quaternion
+        .setFromUnitVectors(
+            axisY,dir
+        );
+
+    const materials=[];
+
+    const color=enemy?
+        0xff334d:
+        0x1aff70;
+
+    for(const [r,c,opacity] of [
+
+        [.048,enemy?0xffc1b6:0xeaffef,.95],
+
+        [.135,color,.74],
+
+        [.32,color,.16]
+
+    ]){
+
+        const mat=new THREE.MeshBasicMaterial({
+
+            color:c,
+
+            transparent:true,
+
+            opacity,
+
+            depthWrite:false,
+
+            side:THREE.DoubleSide,
+
+            blending:THREE.AdditiveBlending
+        });
+
+        const mesh=new THREE.Mesh(
+            beamGeo,mat
+        );
+
+        mesh.scale.set(
+            r,length,r
+        );
+
+        group.add(mesh);
+
+        materials.push({
+            mat,opacity
+        });
+    }
+
+    scene.add(group);
+
+    beams.push({
+
+        group,
+
+        materials,
+
+        life:enemy?.16:.095,
+
+        duration:enemy?.16:.095
+    });
+}
+
+function updateBeams(dt){
+
+    for(let i=beams.length-1;i>=0;i--){
+
+        const b=beams[i];
+
+        b.life-=dt;
+
+        for(const m of b.materials){
+
+            m.mat.opacity=
+                m.opacity*
+                Math.max(
+                    0,b.life/b.duration
+                );
+        }
+
+        if(b.life<=0){
+
+            scene.remove(b.group);
+
+            for(const m of b.materials){
+
+                m.mat.dispose();
+            }
+
+            beams.splice(i,1);
+        }
+    }
+}
+
+function fireWeapon(){
+
+    if(
+        overheat>0||
+        docked||
+        jumpActive||
+        cruise>.55
+    )return;
+
+    let range=CFG.weaponRange;
+
+    let victim=null;
+
+    for(const body of solidBodies){
+
+        const t=raySphere(
+
+            position,
+
+            forward,
+
+            body.position,
+
+            body.radius
+        );
+
+        if(t<range)range=t;
+    }
+
+    for(const obj of [
+        ...objects,...enemies
+    ]){
+
+        const t=raySphere(
+
+            position,
+
+            forward,
+
+            obj.position,
+
+            obj.radius*
+            (MOBILE?1.42:1.12)
+        );
+
+        if(t<range){
+
+            range=t;
+
+            victim=obj;
+        }
+    }
+
+    const end=position.clone()
+        .addScaledVector(
+            forward,range
+        );
+
+    for(const side of [-1,1]){
+
+        const start=new V(
+
+            side*1.24,
+
+            firstPerson?-.55:-1,
+
+            firstPerson?-1.7:-5
+        );
+
+        start.applyQuaternion(
+            orientation
+        ).add(position);
+
+        beam(start,end);
+    }
+
+    if(victim){
+
+        victim.hp-=
+            1+profile.levels[1]*.35;
+
+        hitTimer=.14;
+
+        if(victim.hp<=0){
+
+            const list=victim.enemy?
+                enemies:objects;
+
+            const index=
+                list.indexOf(victim);
+
+            explosion(
+
+                victim.position.clone(),
+
+                victim.radius,
+
+                victim.enemy?
+                    0xff7651:
+                    victim.type.color
+            );
+
+            dropResource(
+
+                victim.position.clone(),
+
+                victim.enemy?
+                    25:
+                    victim.type.ore
+            );
+
+            scene.remove(
+                victim.group
+            );
+
+            disposeSprites(
+                victim.group
+            );
+
+            if(index>=0){
+
+                list.splice(index,1);
+            }
+
+            profile.kills++;
+
+            save();
+        }
+    }
+
+    heat=Math.min(
+
+        100,
+
+        heat+
+        5.5/
+        (1+profile.levels[3]*.12)
+    );
+
+    fireTimer=.11;
+
+    sinceShot=0;
+
+    tone(
+        1050,135,
+        .13,.032,
+        "sawtooth"
+    );
+
+    if(heat>=100){
+
+        overheat=3;
+
+        notify(
+            "ПЕРЕГРЕВ БЛАСТЕРОВ",
+            1.4
+        );
+
+        tone(
+            260,110,
+            .38,.045,
+            "square"
+        );
+    }
+}
+
+function updateWeapons(dt){
+
+    fireTimer=Math.max(
+        0,fireTimer-dt
+    );
+
+    hitTimer=Math.max(
+        0,hitTimer-dt
+    );
+
+    sinceShot+=dt;
+
+    if(overheat>0){
+
+        overheat=Math.max(
+            0,overheat-dt
+        );
+
+        heat=100*overheat/3;
+
+    }else{
+
+        if(sinceShot>.26){
+
+            heat=Math.max(
+                0,heat-dt*24
+            );
+        }
+
+        if(
+            firing&&
+            fireTimer<=0
+        ){
+
+            fireWeapon();
+        }
+    }
+}
+
+// =====================================================
+// ИИ ПРОТИВНИКОВ
+// =====================================================
+
+function updateEnemies(dt){
+
+    enemyTimer-=dt;
+
+    if(
+        enemyTimer<=0&&
+        !docked&&
+        !jumpActive&&
+        cruise<.1&&
+        position.distanceTo(
+            station.position
+        )>2800
+    ){
+
+        spawnEnemy();
+
+        enemyTimer=
+            35+rnd()*32;
+    }
+
+    for(let i=enemies.length-1;i>=0;i--){
+
+        const e=enemies[i];
+
+        const toPlayer=new V()
+            .subVectors(
+                position,e.position
+            );
+
+        const distance=
+            toPlayer.length();
+
+        if(distance>6500){
+
+            scene.remove(e.group);
+
+            disposeSprites(e.group);
+
+            enemies.splice(i,1);
+
+            continue;
+        }
+
+        toPlayer.normalize();
+
+        const lateral=new V()
+            .crossVectors(
+                toPlayer,axisY
+            );
+
+        if(lateral.lengthSq()<.001){
+
+            lateral.set(1,0,0);
+        }
+
+        lateral.normalize();
+
+        const velocityGoal=
+            toPlayer.clone()
+            .multiplyScalar(
+
+                clamp(
+                    (distance-540)*.48,
+                    -85,210
+                )
+            );
+
+        velocityGoal.addScaledVector(
+
+            lateral,
+
+            Math.sin(
+                gameTime*.4+
+                e.phase
+            )*68
+        );
+
+        velocityGoal.y+=
+            Math.sin(
+                gameTime*.65+
+                e.phase
+            )*35;
+
+        e.velocity.lerp(
+
+            velocityGoal,
+
+            1-Math.exp(-1.1*dt)
+        );
+
+        e.position.addScaledVector(
+            e.velocity,dt
+        );
+
+        e.group.lookAt(position);
+
+        e.shot-=dt;
+
+        if(
+            e.shot<=0&&
+            distance<1450&&
+            !docked&&
+            !jumpActive&&
+            cruise<.3
+        ){
+
+            let blocked=false;
+
+            for(const body of solidBodies){
+
+                const t=raySphere(
+
+                    e.position,
+
+                    toPlayer,
+
+                    body.position,
+
+                    body.radius
+                );
+
+                if(t<distance){
+
+                    blocked=true;
+
+                    break;
+                }
+            }
+
+            if(!blocked){
+
+                const accuracy=clamp(
+
+                    .79-
+                    velocity.length()/650-
+                    distance/5500,
+
+                    .2,.8
+                );
+
+                const hits=
+                    rnd()<accuracy;
+
+                const end=
+                    position.clone();
+
+                if(!hits){
+
+                    end.addScaledVector(
+
+                        new V()
+                            .randomDirection(),
+
+                        12+rnd()*27
+                    );
+                }
+
+                beam(
+
+                    e.position.clone(),
+
+                    end,
+
+                    true
+                );
+
+                tone(
+                    460,85,
+                    .2,.032,
+                    "triangle"
+                );
+
+                if(hits){
+
+                    takeDamage(
+                        6+rnd()*4
+                    );
+                }
+            }
+
+            e.shot=
+                1.55+rnd()*1.45;
+        }
+    }
+}
+
+// =====================================================
+// ОБНОВЛЕНИЕ АСТЕРОИДОВ
+// =====================================================
+
+function updateRocks(dt){
+
+    rockTimer-=dt;
+
+    if(
+        rockTimer<=0&&
+        cruise<.16&&
+        !docked&&
+        !jumpActive
+    ){
+
+        spawnRock();
+
+        rockTimer=
+            2.1+rnd()*3.6;
+    }
+
+    const movement=new V()
+        .subVectors(
+            position,previous
+        );
+
+    const length=
+        movement.length();
+
+    if(length>.001){
+
+        movement.normalize();
+    }
+
+    for(let i=objects.length-1;i>=0;i--){
+
+        const d=objects[i];
+
+        d.life-=dt;
+
+        d.position.addScaledVector(
+            d.velocity,dt
+        );
+
+        d.group.rotation.x+=
+            d.spin.x*dt;
+
+        d.group.rotation.y+=
+            d.spin.y*dt;
+
+        d.group.rotation.z+=
+            d.spin.z*dt;
+
+        const distance=
+            d.position.distanceTo(
+                position
+            );
+
+        let collision=
+            distance<d.radius+1.5;
+
+        if(
+            !collision&&
+            length>.001&&
+            distance<length+d.radius+5
+        ){
+
+            const t=raySphere(
+
+                previous,
+
+                movement,
+
+                d.position,
+
+                d.radius+1.5
+            );
+
+            collision=t<=length;
+        }
+
+        if(
+            collision&&
+            cruise<.32&&
+            !docked&&
+            !jumpActive
+        ){
+
+            explosion(
+
+                d.position.clone(),
+
+                d.radius,
+
+                d.type.color
+            );
+
+            scene.remove(d.group);
+
+            disposeSprites(d.group);
+
+            objects.splice(i,1);
+
+            takeDamage(
+                Math.min(
+                    32,8+d.radius*.65
+                )
+            );
+
+            continue;
+        }
+
+        if(
+            distance>5000||
+            d.life<=0
+        ){
+
+            scene.remove(d.group);
+
+            disposeSprites(d.group);
+
+            objects.splice(i,1);
+        }
+    }
+}
+
+// =====================================================
+// СТЫКОВКА
+// =====================================================
+
+const upgradeNames=[
+
+    "ДВИГАТЕЛИ",
+
+    "БЛАСТЕРЫ",
+
+    "ЭНЕРГЕТИЧЕСКИЙ ЩИТ",
+
+    "РЕАКТОР"
+];
+
+function upgradeCost(i){
+
+    return (
+        profile.levels[i]+1
+    )*25;
+}
+
+function drawDock(){
+
+    $("dockOre").textContent=
+        "РЕСУРСЫ: "+profile.ore;
+
+    $("upgrades").innerHTML="";
+
+    upgradeNames.forEach((name,i)=>{
+
+        const level=
+            profile.levels[i];
+
+        const button=
+            document.createElement(
+                "button"
+            );
+
+        button.className="upgrade";
+
+        button.textContent=
+            "[ "+(i+1)+" ] "+
+            name+
+            " · LV "+level+"/5 · "+
+            (
+                level>=5?
+                "MAX":
+                upgradeCost(i)+" RES"
+            );
+
+        button.addEventListener(
+            "click",
+            ()=>upgrade(i)
+        );
+
+        $("upgrades").appendChild(
+            button
+        );
+    });
+}
+
+function upgrade(i){
+
+    if(!docked)return;
+
+    if(profile.levels[i]>=5){
+
+        $("dockOre").textContent=
+            "МАКСИМАЛЬНЫЙ УРОВЕНЬ";
+
+        return;
+    }
+
+    const cost=upgradeCost(i);
+
+    if(profile.ore<cost){
+
+        $("dockOre").textContent=
+            "НЕДОСТАТОЧНО РЕСУРСОВ · "+
+            profile.ore+" / "+cost;
+
+        return;
+    }
+
+    profile.ore-=cost;
+
+    profile.levels[i]++;
+
+    shield=maxShield();
+
+    save();
+
+    drawDock();
+
+    tone(320,990,.4,.055);
+}
+
+function toggleDock(){
+
+    if(jumpActive)return;
+
+    if(docked){
+
+        docked=false;
+
+        $("dock").style.display="none";
+
+        position.copy(
+            station.position
+        ).add(
+            new V(0,30,650)
+        );
+
+        velocity.copy(
+            station.velocity
+        );
+
+        assistance=true;
+
+        throttle=0;
+
+        notify(
+            "СТЫКОВОЧНЫЕ ЗАХВАТЫ СНЯТЫ"
+        );
+
+        return;
+    }
+
+    const distance=
+        position.distanceTo(
+            station.position
+        );
+
+    if(distance>1250){
+
+        notify(
+            "ПОДЛЕТИТЕ К ODYSSEY"
+        );
+
+        return;
+    }
+
+    if(velocity.length()>240){
+
+        notify(
+            "СНИЗЬТЕ СКОРОСТЬ"
+        );
+
+        return;
+    }
+
+    docked=true;
+
+    firing=false;
+
+    autoAim=false;
+
+    cruise=0;
+
+    mobileCruise=false;
+
+    keys.ShiftLeft=false;
+
+    throttle=0;
+
+    shield=maxShield();
+
+    heat=0;
+
+    overheat=0;
+
+    position.copy(
+        station.position
+    ).add(
+        new V(0,30,540)
+    );
+
+    lookAtTarget(station);
+
+    $("dock").style.display="block";
+
+    drawDock();
+
+    tone(300,650,.5,.045);
+
+    if(!MOBILE&&document.pointerLockElement){
+
+        document.exitPointerLock();
+    }
+}
+
+$("undock").addEventListener(
+    "click",()=>{
+
+        toggleDock();
+
+        if(!MOBILE){
+
+            renderer.domElement
+                .requestPointerLock();
+        }
+    }
+);
+
+// =====================================================
+// СКАНЕР
+// =====================================================
+
+const markers=[];
+
+for(let i=0;i<48;i++){
+
+    const el=
+        document.createElement("div");
+
+    el.className="marker";
+
+    el.innerHTML="<span></span>";
+
+    el.style.display="none";
+
+    $("markers").appendChild(el);
+
+    markers.push(el);
+}
+
+function scan(){
+
+    if(scanCooldown>0){
+
+        notify(
+            "СКАНЕР ЗАРЯЖАЕТСЯ"
+        );
+
+        return;
+    }
+
+    scanTime=8;
+
+    scanCooldown=12;
+
+    notify(
+        "СКАНИРОВАНИЕ СЕКТОРА"
+    );
+
+    tone(230,1100,.6,.045);
+}
+
+const inverseQ=new Q();
+
+const projected=new V();
+
+const local=new V();
+
+function updateMarkers(){
+
+    inverseQ.copy(
+        orientation
+    ).invert();
+
+    let count=0;
+
+    function mark(pos,text,color){
+
+        if(count>=markers.length){
+            return;
+        }
+
+        local.copy(pos)
+            .sub(position)
+            .applyQuaternion(
+                inverseQ
+            );
+
+        if(local.z>=0)return;
+
+        projected.copy(pos)
+            .project(camera);
+
+        if(
+            Math.abs(projected.x)>.97||
+            Math.abs(projected.y)>.94
+        )return;
+
+        const el=markers[count++];
+
+        el.style.display="block";
+
+        el.style.left=
+            (projected.x*.5+.5)*
+            innerWidth+"px";
+
+        el.style.top=
+            (-projected.y*.5+.5)*
+            innerHeight+"px";
+
+        el.style.color=color;
+
+        el.style.borderColor=color;
+
+        el.firstChild.textContent=
+            text;
+    }
+
+    for(const e of enemies){
+
+        const d=e.position
+            .distanceTo(position);
+
+        mark(
+
+            e.position,
+
+            "HOSTILE "+
+            Math.round(d)+
+            " · "+
+            Math.ceil(e.hp)+" HP",
+
+            "#ff6c7b"
+        );
+    }
+
+    if(scanTime>0){
+
+        for(const d of objects){
+
+            if(
+                d.position.distanceTo(
+                    position
+                )>3000
+            )continue;
+
+            mark(
+
+                d.position,
+
+                d.type.name+
+                " · "+
+                d.type.ore+" RES",
+
+                d.type.glow?
+                    "#c59aff":
+                    "#a4ddff"
+            );
+        }
+
+        for(const p of pickups){
+
+            mark(
+
+                p.group.position,
+
+                "+"+p.amount+" RES",
+
+                "#79ffbd"
+            );
+        }
+    }
+
+    for(let i=count;i<markers.length;i++){
+
+        markers[i].style.display="none";
+    }
+}
+
+// =====================================================
+// КОСМИЧЕСКАЯ ПЫЛЬ
+// =====================================================
+
+const dustCount=MOBILE?350:850;
+
+const dustArray=
+    new Float32Array(
+        dustCount*3
+    );
+
+for(let i=0;i<dustArray.length;i++){
+
+    dustArray[i]=
+        (rnd()-.5)*320;
+}
+
+const dustGeo=
+    new THREE.BufferGeometry();
+
+dustGeo.setAttribute(
+
+    "position",
+
+    new THREE.BufferAttribute(
+        dustArray,3
+    )
+);
+
+const dust=new THREE.Points(
+
+    dustGeo,
+
+    new THREE.PointsMaterial({
+
+        color:0xa3cfff,
+
+        size:.075,
+
+        transparent:true,
+
+        opacity:.43,
+
+        depthWrite:false,
+
+        blending:THREE.AdditiveBlending
+    })
+);
+
+dust.frustumCulled=false;
+
+scene.add(dust);
+
+const dustPrevious=
+    position.clone();
+
+function updateDust(){
+
+    const dx=
+        position.x-dustPrevious.x;
+
+    const dy=
+        position.y-dustPrevious.y;
+
+    const dz=
+        position.z-dustPrevious.z;
+
+    dust.position.copy(position);
+
+    for(let i=0;i<dustCount;i++){
+
+        const j=i*3;
+
+        dustArray[j]-=dx;
+
+        dustArray[j+1]-=dy;
+
+        dustArray[j+2]-=dz;
+
+        for(let k=0;k<3;k++){
+
+            const index=j+k;
+
+            if(
+                Math.abs(
+                    dustArray[index]
+                )>160
+            ){
+
+                dustArray[index]=
+                    THREE.MathUtils
+                    .euclideanModulo(
+
+                        dustArray[index]+160,
+
+                        320
+
+                    )-160;
+            }
+        }
+    }
+
+    dustGeo.attributes
+        .position.needsUpdate=true;
+
+    dust.material.opacity=
+        .43*
+        (1-cruise)*
+        (1-jumpVisual);
+
+    dustPrevious.copy(position);
+}
+
+// =====================================================
+// МЯГКИЕ ПОЛОСЫ ГИПЕРПРОСТРАНСТВА
+// =====================================================
+
+const streakCount=MOBILE?160:360;
+
+const streakPos=
+    new Float32Array(
+        streakCount*6
+    );
+
+const streakColors=
+    new Float32Array(
+        streakCount*6
+    );
+
+const streakData=[];
+
+for(let i=0;i<streakCount;i++){
+
+    const a=rnd()*TAU;
+
+    const r=8+rnd()*47;
+
+    streakData.push({
+
+        x:Math.cos(a)*r,
+
+        y:Math.sin(a)*r,
+
+        z:-12-rnd()*120,
+
+        speed:21+rnd()*62,
+
+        length:1.2+rnd()*4
+    });
+
+    const c=new THREE.Color()
+        .setHSL(
+            .52+rnd()*.11,
+            .52,
+            .58+rnd()*.28
+        );
+
+    const j=i*6;
+
+    streakColors[j]=c.r*.1;
+
+    streakColors[j+1]=c.g*.1;
+
+    streakColors[j+2]=c.b*.1;
+
+    streakColors[j+3]=c.r;
+
+    streakColors[j+4]=c.g;
+
+    streakColors[j+5]=c.b;
+}
+
+const streakGeo=
+    new THREE.BufferGeometry();
+
+streakGeo.setAttribute(
+
+    "position",
+
+    new THREE.BufferAttribute(
+        streakPos,3
+    )
+);
+
+streakGeo.setAttribute(
+
+    "color",
+
+    new THREE.BufferAttribute(
+        streakColors,3
+    )
+);
+
+const streakMat=
+    new THREE.LineBasicMaterial({
+
+        vertexColors:true,
+
+        transparent:true,
+
+        opacity:0,
+
+        depthWrite:false,
+
+        blending:THREE.AdditiveBlending
+    });
+
+const streaks=
+    new THREE.LineSegments(
+        streakGeo,
+        streakMat
+    );
+
+streaks.frustumCulled=false;
+
+streaks.visible=false;
+
+scene.add(streaks);
+
+function updateStreaks(dt){
+
+    const cruisePower=
+        THREE.MathUtils.smoothstep(
+            cruise,.14,1
+        );
+
+    const power=Math.max(
+        cruisePower,jumpVisual
+    );
+
+    streaks.visible=
+        !CFG.reducedMotion&&
+        power>.012;
+
+    if(!streaks.visible)return;
+
+    streaks.position.copy(
+        camera.position
+    );
+
+    streaks.quaternion.copy(
+        camera.quaternion
+    );
+
+    streakMat.opacity=
+        cruisePower*.11+
+        jumpVisual*.18;
+
+    for(let i=0;i<streakCount;i++){
+
+        const s=streakData[i];
+
+        s.z+=s.speed*dt*(
+            .44+
+            cruisePower*.65+
+            jumpVisual*1.42
+        );
+
+        if(s.z>-7){
+
+            s.z=-115-rnd()*38;
+        }
+
+        const j=i*6;
+
+        const length=s.length*(
+            .6+
+            cruisePower*.85+
+            jumpVisual*2.15
+        );
+
+        streakPos[j]=s.x;
+
+        streakPos[j+1]=s.y;
+
+        streakPos[j+2]=
+            s.z-length;
+
+        streakPos[j+3]=s.x;
+
+        streakPos[j+4]=s.y;
+
+        streakPos[j+5]=s.z;
+    }
+
+    streakGeo.attributes
+        .position.needsUpdate=true;
+}
+
+// =====================================================
+// КАМЕРА И ВИЗУАЛЬНЫЕ ЭФФЕКТЫ
+// =====================================================
+
+const diskNormal=new V();
+
+const screenNormal=new V();
+
+const viewDirection=new V();
+
+function updateCamera(dt){
+
+    camera.position.copy(position);
+
+    camera.quaternion.copy(
+        orientation
+    );
+
+    const visual=
+        CFG.reducedMotion?
+        0:jumpVisual;
+
+    const targetFov=
+        68+
+        (
+            CFG.reducedMotion?
+            0:
+            cruise*3+
+            visual*7
+        );
+
+    camera.fov=lerp(
+        camera.fov,
+        targetFov,
+        1-Math.exp(-2.7*dt)
+    );
+
+    camera.updateProjectionMatrix();
+
+    camera.updateMatrixWorld(true);
+
+    skyCamera.quaternion.copy(
+        orientation
+    );
+
+    skyCamera.fov=camera.fov;
+
+    skyCamera.updateProjectionMatrix();
+
+    skyCamera.updateMatrixWorld(true);
+
+    lens.lookAt(camera.position);
+
+    diskNormal.set(0,0,1)
+        .applyQuaternion(
+            disk.quaternion
+        ).normalize();
+
+    viewDirection.copy(
+        position
+    ).normalize();
+
+    screenNormal.copy(
+        diskNormal
+    ).applyQuaternion(
+
+        inverseQ.copy(
+            lens.quaternion
+        ).invert()
+    );
+
+    lensMat.uniforms.uAngle.value=
+        Math.atan2(
+            screenNormal.x,
+            screenNormal.y
+        );
+
+    lensMat.uniforms.uTilt.value=
+        Math.abs(
+            diskNormal.dot(
+                viewDirection
+            )
+        );
+
+    lensMat.uniforms.uTime.value=
+        gameTime;
+
+    diskMat.uniforms.uTime.value=
+        gameTime;
+
+    starMaterial.uniforms.uTime.value=
+        elapsed;
+
+    ship.rotation.z=lerp(
+
+        ship.rotation.z,
+
+        yaw*.16+roll*.11,
+
+        1-Math.exp(-5*dt)
+    );
+
+    ship.rotation.x=lerp(
+
+        ship.rotation.x,
+
+        .11+pitch*.07,
+
+        1-Math.exp(-5*dt)
+    );
+
+    ship.rotation.y=lerp(
+
+        ship.rotation.y,
+
+        yaw*.055,
+
+        1-Math.exp(-5*dt)
+    );
+
+    ship.position.y=
+        -1.04+
+        Math.sin(elapsed*1.4)*.007;
+
+    ship.position.z=
+        -4.6-
+        cruise*.18-
+        visual*.23;
+
+    const power=clamp(
+        velocity.length()/220,
+        0,1
+    );
+
+    for(const e of engines){
+
+        e.halo.scale.setScalar(
+
+            e.r*(
+                5.2+
+                power*2.4+
+                cruise*1.8+
+                visual*2.7
+            )
+        );
+
+        e.halo.material.opacity=
+            .64+
+            power*.18+
+            visual*.08;
+
+        e.core.scale.setScalar(
+
+            e.r*(
+                3.1+power*.7
+            )
+        );
+    }
+
+    ship.visible=!firstPerson;
+
+    cockpit.visible=firstPerson;
+
+    $("glass").style.display=
+        firstPerson?
+        "block":"none";
+
+    $("damageFX").style.opacity=
+        damageFade;
+
+    $("plasmaFX").style.opacity=
+        atmosphericHeat*.76;
+
+    $("speedFX").style.opacity=
+        CFG.reducedMotion?
+        0:
+        Math.min(
+            .72,
+            cruise*.48+
+            visual*.63
+        );
+
+    updateStreaks(dt);
+
+    updateDust();
+}
+
+// =====================================================
+// ИНТЕРФЕЙС
+// =====================================================
+
+function updateHUD(){
+
+    const target=selected();
+
+    const distance=Math.max(
+        0,
+        position.distanceTo(
+            target.position
+        )-target.radius
+    );
+
+    $("speed").textContent=
+        Math.round(
+            velocity.length()
+        ).toLocaleString("ru-RU");
+
+    $("distance").textContent=
+        Math.round(distance)
+            .toLocaleString("ru-RU");
+
+    $("ore").textContent=
+        profile.ore;
+
+    $("kills").textContent=
+        profile.kills;
+
+    $("planetName").textContent=
+        target.name;
+
+    $("thrust").style.width=
+        Math.max(
+            throttle,cruise,
+            jumpVisual
+        )*100+"%";
+
+    $("flightMode").textContent=
+        docked?
+        "СТЫКОВКА":
+        jumpActive?
+        "ГИПЕРПРОСТРАНСТВО":
+        cruise>.1?
+        "ГИПЕРКРУИЗ":
+        "ТЯГА "+
+        Math.round(throttle*100)+"%";
+
+    $("assistText").textContent=
+        assistance?
+        "СТАБИЛИЗАЦИЯ ON":
+        "СВОБОДНАЯ ОРБИТА";
+
+    $("shieldText").textContent=
+        "ЩИТ "+
+        Math.round(shield)+
+        " / "+maxShield();
+
+    $("shield").style.width=
+        shield/maxShield()*100+"%";
+
+    $("shield").style.background=
+        shield<maxShield()*.3?
+        "#ff4b69":
+        "linear-gradient(90deg,#305bff,#75ddff)";
+
+    $("drive").style.width=
+        (
+            jumpActive?
+            jumpProgress:
+            clamp(
+                1-jumpCooldown/
+                CFG.jumpCooldown,
+                0,1
+            )
+        )*100+"%";
+
+    $("driveText").textContent=
+        jumpActive?
+        "ГИПЕРРЫВОК "+
+        Math.round(jumpProgress*100)+"%":
+        jumpCooldown>0?
+        "ЗАРЯДКА "+
+        jumpCooldown.toFixed(1)+" С":
+        "РЫВОК "+
+        Math.round(
+            jumpRange()
+        ).toLocaleString("ru-RU")+
+        " КМ";
+
+    $("gravityText").textContent=
+        "GRAVITY "+
+        gravityStrength.toFixed(3)+
+        " КМ/С²";
+
+    $("heat").style.width=
+        heat+"%";
+
+    $("heat").style.background=
+        heat>78?
+        "#ff3654":
+        heat>50?
+        "#ffc24a":
+        "#40ff9b";
+
+    $("weaponName").textContent=
+        overheat>0?
+        "⚠ ПЕРЕГРЕВ":
+        jumpActive||cruise>.55?
+        "ОРУЖИЕ ЗАБЛОКИРОВАНО":
+        "◆ NEON BLASTERS";
+
+    $("weaponName").style.color=
+        overheat>0?
+        "#ff657d":
+        "#74ffb8";
+
+    $("heatText").textContent=
+        overheat>0?
+        "ОХЛАЖДЕНИЕ "+
+        overheat.toFixed(1)+" С":
+        "НАГРЕВ "+
+        Math.round(heat)+"%";
+
+    $("scannerText").textContent=
+        scanTime>0?
+        "СКАНИРОВАНИЕ":
+        scanCooldown>0?
+        "СКАНЕР "+
+        scanCooldown.toFixed(1)+" С":
+        "СКАНЕР ГОТОВ";
+
+    $("notice").textContent=
+        noticeTime>0?
+        notice:
+        autoAim?
+        "НАВЕДЕНИЕ // "+target.name:
+        "";
+
+    $("cross").style.borderColor=
+        hitTimer>0?
+        "#58ff92":
+        "#a0edff8c";
+
+    const holeDistance=
+        position.length();
+
+    const stationDistance=
+        position.distanceTo(
+            station.position
+        );
+
+    $("warning").textContent=
+        holeDistance<abyss.radius*1.45?
+        "ОПАСНОСТЬ // ГОРИЗОНТ СОБЫТИЙ":
+        holeDistance<abyss.radius*2.2?
+        "СИЛЬНОЕ ГРАВИТАЦИОННОЕ ПОЛЕ":
+        atmosphericHeat>.23?
+        "ВХОД В АТМОСФЕРУ":
+        stationDistance<1250&&!docked?
+        "ДОСТУПНА СТЫКОВКА":
+        enemies.length>0?
+        "ВРАГИ: "+enemies.length:
+        "";
+
+    projected.copy(
+        target.position
+    ).project(camera);
+
+    local.copy(
+        target.position
+    ).sub(position)
+    .applyQuaternion(
+
+        inverseQ.copy(
+            orientation
+        ).invert()
+    );
+
+    let x=
+        (projected.x*.5+.5)*
+        innerWidth;
+
+    let y=
+        (-projected.y*.5+.5)*
+        innerHeight;
+
+    const visible=
+        local.z<0&&
+        x>65&&
+        x<innerWidth-65&&
+        y>55&&
+        y<innerHeight-90;
+
+    if(!visible){
+
+        const angle=Math.atan2(
+            -local.y,local.x
+        );
+
+        x=innerWidth*.5+
+            Math.cos(angle)*
+            innerWidth*.39;
+
+        y=innerHeight*.5+
+            Math.sin(angle)*
+            innerHeight*.32;
+    }
+
+    $("target").style.left=
+        clamp(
+            x,65,innerWidth-65
+        )+"px";
+
+    $("target").style.top=
+        clamp(
+            y,65,innerHeight-88
+        )+"px";
+
+    $("target").style.opacity=
+        distance<100?".35":".83";
+
+    $("targetLabel").textContent=
+        (visible?"":"◈ ")+
+        target.name;
+
+    $("target").style.display=
+        docked?"none":"block";
+
+    $("hud").style.visibility=
+        hudVisible?
+        "visible":"hidden";
+
+    if(MOBILE){
+
+        $("cruiseBtn").classList.toggle(
+            "enabled",mobileCruise
+        );
+
+        $("aimBtn").classList.toggle(
+            "enabled",autoAim
+        );
+
+        $("gyroBtn").classList.toggle(
+            "enabled",
+            gyroEnabled&&gyroAvailable
+        );
+
+        $("assistBtn").classList.toggle(
+            "enabled",assistance
+        );
+
+        $("fire").textContent=
+            overheat>0?
+            overheat.toFixed(1):
+            "FIRE";
+
+        $("fire").style.borderColor=
+            overheat>0?
+            "#ff536e":
+            heat>70?
+            "#ffc14f":
+            "#57ffad88";
+
+        $("jumpBtn").textContent=
+            jumpActive?
+            Math.round(
+                jumpProgress*100
+            )+"%":
+            jumpCooldown>0?
+            "⚡ "+
+            jumpCooldown.toFixed(1)+" С":
+            "⚡ РЫВОК";
+
+        $("scanBtn").textContent=
+            scanCooldown>0?
+            Math.ceil(scanCooldown)+" С":
+            "СКАН";
+
+        $("calibrate").textContent=
+            gyroEnabled&&gyroAvailable?
+            "КАЛИБР.":
+            "ДЖОЙСТИК";
+
+        $("dockBtn").textContent=
+            docked?
+            "ОТСТЫК.":
+            "СТЫКОВКА";
+    }
+}
+
+// =====================================================
+// ЗАПУСК И ПАУЗА
+// =====================================================
+
+function resume(){
+
+    playing=true;
+
+    document.body.classList.remove(
+        "paused"
+    );
+
+    $("menu").style.display="none";
+
+    $("start").textContent=
+        "ПРОДОЛЖИТЬ ПОЛЁТ";
+
+    firing=false;
+
+    mouseX=mouseY=0;
+
+    filteredX=filteredY=0;
+
+    clock.getDelta();
+}
+
+function pause(){
+
+    playing=false;
+
+    firing=false;
+
+    mobileCruise=false;
+
+    touchPointer=null;
+
+    touchX=touchY=0;
+
+    filteredX=filteredY=0;
+
+    for(const key in keys){
+
+        keys[key]=false;
+    }
+
+    document.body.classList.add(
+        "paused"
+    );
+
+    $("menu").style.display="flex";
+
+    $("start").textContent=
+        "ПРОДОЛЖИТЬ ПОЛЁТ";
+
+    $("stick").style.display="none";
+
+    document.querySelectorAll(
+        ".mb.pressed"
+    ).forEach(el=>{
+
+        el.classList.remove(
+            "pressed"
+        );
+    });
+}
+
+$("start").addEventListener(
+
+    "click",async()=>{
+
+        initAudio();
+
+        if(!MOBILE){
+
+            try{
+
+                await renderer.domElement
+                    .requestPointerLock();
+
+            }catch(error){
+
+                $("status").textContent=
+                    "Разрешите браузеру захват мыши.";
+            }
+
+            return;
+        }
+
+        const sensorRequest=
+            enableGyro();
+
+        try{
+
+            if(
+                !document.fullscreenElement&&
+                document.documentElement
+                    .requestFullscreen
+            ){
+
+                await document.documentElement
+                    .requestFullscreen();
+            }
+
+        }catch(e){}
+
+        try{
+
+            if(
+                screen.orientation&&
+                screen.orientation.lock
+            ){
+
+                await screen.orientation.lock(
+                    "landscape"
+                );
+            }
+
+        }catch(e){}
+
+        await sensorRequest;
+
+        gyroCalibrated=false;
+
+        resume();
+
+        notify(
+            gyroEnabled?
+            "УДЕРЖИВАЙТЕ ТЕЛЕФОН УДОБНО":
+            "УПРАВЛЕНИЕ ПАЛЬЦЕМ",
+            2.1
+        );
+
+        if(navigator.vibrate){
+
+            navigator.vibrate(20);
+        }
+    }
+);
+
+document.addEventListener(
+
+    "pointerlockchange",()=>{
+
+        if(MOBILE)return;
+
+        if(
+            document.pointerLockElement===
+            renderer.domElement
+        ){
+
+            resume();
+
+        }else if(!docked){
+
+            pause();
+        }
+    }
+);
+
+document.addEventListener(
+
+    "mousemove",e=>{
+
+        if(
+            MOBILE||
+            !playing||
+            docked||
+            jumpActive
+        )return;
+
+        mouseX+=e.movementX;
+
+        mouseY+=e.movementY;
+
+        if(
+            Math.abs(e.movementX)+
+            Math.abs(e.movementY)>3
+        ){
+
+            autoAim=false;
+        }
+    }
+);
+
+document.addEventListener(
+
+    "mousedown",e=>{
+
+        if(
+            !MOBILE&&
+            playing&&
+            !docked&&
+            e.button===0
+        ){
+
+            firing=true;
+        }
+    }
+);
+
+document.addEventListener(
+
+    "mouseup",e=>{
+
+        if(
+            !MOBILE&&
+            e.button===0
+        ){
+
+            firing=false;
+        }
+    }
+);
+
+document.addEventListener(
+
+    "keydown",e=>{
+
+        if(!playing)return;
+
+        keys[e.code]=true;
+
+        if(
+            e.code==="Space"||
+            e.code==="Tab"
+        ){
+
+            e.preventDefault();
+        }
+
+        if(e.repeat)return;
+
+        if(e.code==="KeyE"){
+
+            const wasDocked=docked;
+
+            toggleDock();
+
+            if(
+                wasDocked&&
+                !docked&&
+                !MOBILE
+            ){
+
+                renderer.domElement
+                    .requestPointerLock();
+            }
+
+            return;
+        }
+
+        if(docked){
+
+            if(
+                /^Digit[1-4]$/.test(
+                    e.code
+                )
+            ){
+
+                upgrade(
+                    Number(
+                        e.code.slice(-1)
+                    )-1
+                );
+            }
+
+            return;
+        }
+
+        switch(e.code){
+
+            case "Space":
+
+                beginJump();
+
+                break;
+
+            case "Tab":
+
+                nextTarget();
+
+                break;
+
+            case "KeyC":
+
+                firstPerson=!firstPerson;
+
+                break;
+
+            case "KeyT":
+
+                toggleAim();
+
+                break;
+
+            case "KeyB":
+
+                selectAbyss();
+
+                break;
+
+            case "KeyF":
+
+                scan();
+
+                break;
+
+            case "KeyO":
+
+                enterOrbit();
+
+                break;
+
+            case "KeyG":
+
+                toggleAssist();
+
+                break;
+
+            case "KeyH":
+
+                hudVisible=!hudVisible;
+
+                break;
+
+            case "KeyV":
+
+                CFG.reducedMotion=
+                    !CFG.reducedMotion;
+
+                notify(
+                    CFG.reducedMotion?
+                    "КОМФОРТНЫЙ РЕЖИМ":
+                    "ЭФФЕКТЫ ВКЛЮЧЕНЫ"
+                );
+
+                break;
+
+            case "KeyX":
+
+                if(jumpActive){
+
+                    finishJump(true);
+                }
+
+                break;
+
+            case "KeyR":
+
+                resetFlight();
+
+                notify(
+                    "ВОЗВРАЩЕНИЕ В СЕКТОР AURELIA"
+                );
+
+                break;
+        }
+    }
+);
+
+document.addEventListener(
+
+    "keyup",e=>{
+
+        keys[e.code]=false;
+    }
+);
+
+window.addEventListener(
+
+    "blur",()=>{
+
+        firing=false;
+
+        for(const key in keys){
+
+            keys[key]=false;
+        }
+    }
+);
+
+// =====================================================
+// МОБИЛЬНЫЕ КНОПКИ
+// =====================================================
+
+function holdButton(
+    id,down,up
+){
+
+    const el=$(id);
+
+    let pointer=null;
+
+    el.addEventListener(
+
+        "pointerdown",e=>{
+
+            e.preventDefault();
+
+            e.stopPropagation();
+
+            if(
+                !playing||
+                pointer!==null
+            )return;
+
+            pointer=e.pointerId;
+
+            try{
+
+                el.setPointerCapture(
+                    pointer
+                );
+
+            }catch(error){}
+
+            el.classList.add(
+                "pressed"
+            );
+
+            down();
+        }
+    );
+
+    function release(e){
+
+        if(
+            pointer===null||
+            e.pointerId!==pointer
+        )return;
+
+        pointer=null;
+
+        el.classList.remove(
+            "pressed"
+        );
+
+        up();
+    }
+
+    el.addEventListener(
+        "pointerup",release
+    );
+
+    el.addEventListener(
+        "pointercancel",release
+    );
+
+    el.addEventListener(
+        "lostpointercapture",
+        release
+    );
+}
+
+function tapButton(id,action){
+
+    holdButton(
+        id,action,()=>{}
+    );
+}
+
+function closeExtra(){
+
+    $("extra").classList.remove(
+        "open"
+    );
+}
+
+if(MOBILE){
+
+    holdButton(
+
+        "plus",
+
+        ()=>keys.KeyW=true,
+
+        ()=>keys.KeyW=false
+    );
+
+    holdButton(
+
+        "minus",
+
+        ()=>keys.KeyS=true,
+
+        ()=>keys.KeyS=false
+    );
+
+    holdButton(
+
+        "brake",
+
+        ()=>{
+
+            mobileCruise=false;
+
+            keys.ShiftLeft=false;
+
+            keys.KeyX=true;
+
+            assistance=true;
+
+            if(jumpActive){
+
+                finishJump(true);
+            }
+        },
+
+        ()=>keys.KeyX=false
+    );
+
+    holdButton(
+
+        "fire",
+
+        ()=>{
+
+            if(!docked){
+
+                firing=true;
+            }
+        },
+
+        ()=>firing=false
+    );
+
+    tapButton(
+
+        "cruiseBtn",()=>{
+
+            if(
+                docked||
+                jumpActive
+            )return;
+
+            mobileCruise=
+                !mobileCruise;
+
+            keys.ShiftLeft=
+                mobileCruise;
+
+            notify(
+                mobileCruise?
+                "ГИПЕРКРУИЗ ON":
+                "ГИПЕРКРУИЗ OFF",
+                1.2
+            );
+        }
+    );
+
+    tapButton(
+        "jumpBtn",beginJump
+    );
+
+    tapButton(
+        "targetBtn",nextTarget
+    );
+
+    tapButton(
+        "aimBtn",toggleAim
+    );
+
+    tapButton(
+        "scanBtn",scan
+    );
+
+    tapButton(
+
+        "camBtn",()=>{
+
+            firstPerson=
+                !firstPerson;
+        }
+    );
+
+    tapButton(
+
+        "calibrate",async()=>{
+
+            if(!gyroEnabled){
+
+                await enableGyro();
+
+            }else{
+
+                calibrate();
+            }
+        }
+    );
+
+    tapButton(
+        "pauseBtn",pause
+    );
+
+    tapButton(
+
+        "moreBtn",()=>{
+
+            $("extra").classList.toggle(
+                "open"
+            );
+        }
+    );
+
+    tapButton(
+
+        "gyroBtn",async()=>{
+
+            if(gyroEnabled){
+
+                gyroEnabled=false;
+
+                notify(
+                    "УПРАВЛЕНИЕ ПАЛЬЦЕМ"
+                );
+
+            }else{
+
+                await enableGyro();
+
+                notify(
+                    gyroEnabled?
+                    "ГИРОСКОП ВКЛЮЧЁН":
+                    "ДАТЧИК НЕДОСТУПЕН"
+                );
+            }
+        }
+    );
+
+    tapButton(
+
+        "dockBtn",()=>{
+
+            toggleDock();
+
+            closeExtra();
+        }
+    );
+
+    tapButton(
+
+        "orbitBtn",()=>{
+
+            enterOrbit();
+
+            closeExtra();
+        }
+    );
+
+    tapButton(
+        "assistBtn",toggleAssist
+    );
+
+    tapButton(
+
+        "abyssBtn",()=>{
+
+            selectAbyss();
+
+            closeExtra();
+        }
+    );
+
+    tapButton(
+
+        "resetBtn",()=>{
+
+            resetFlight();
+
+            closeExtra();
+        }
+    );
+
+    holdButton(
+
+        "rollL",
+
+        ()=>keys.KeyA=true,
+
+        ()=>keys.KeyA=false
+    );
+
+    holdButton(
+
+        "rollR",
+
+        ()=>keys.KeyD=true,
+
+        ()=>keys.KeyD=false
+    );
+
+    tapButton(
+
+        "invertBtn",()=>{
+
+            CFG.invertPitch=
+                !CFG.invertPitch;
+
+            notify(
+                CFG.invertPitch?
+                "ИНВЕРСИЯ ON":
+                "ИНВЕРСИЯ OFF"
+            );
+        }
+    );
+
+    tapButton(
+
+        "motionBtn",()=>{
+
+            CFG.reducedMotion=
+                !CFG.reducedMotion;
+
+            notify(
+                CFG.reducedMotion?
+                "ЭФФЕКТЫ OFF":
+                "ЭФФЕКТЫ ON"
+            );
+        }
+    );
+
+    // Виртуальный джойстик
+
+    const area=$("touchArea");
+
+    const stick=$("stick");
+
+    const knob=$("knob");
+
+    area.addEventListener(
+
+        "pointerdown",e=>{
+
+            if(
+                !playing||
+                docked||
+                touchPointer!==null
+            )return;
+
+            e.preventDefault();
+
+            touchPointer=e.pointerId;
+
+            touchStartX=e.clientX;
+
+            touchStartY=e.clientY;
+
+            touchX=touchY=0;
+
+            try{
+
+                area.setPointerCapture(
+                    touchPointer
+                );
+
+            }catch(error){}
+
+            stick.style.display="block";
+
+            stick.style.left=
+                touchStartX+"px";
+
+            stick.style.top=
+                touchStartY+"px";
+
+            knob.style.transform=
+                "translate(-50%,-50%)";
+        }
+    );
+
+    area.addEventListener(
+
+        "pointermove",e=>{
+
+            if(
+                e.pointerId!==
+                touchPointer
+            )return;
+
+            e.preventDefault();
+
+            const dx=
+                e.clientX-touchStartX;
+
+            const dy=
+                e.clientY-touchStartY;
+
+            const limit=42;
+
+            const length=
+                Math.hypot(dx,dy);
+
+            const factor=
+                length>limit?
+                limit/length:
+                1;
+
+            const x=dx*factor;
+
+            const y=dy*factor;
+
+            touchX=x/limit;
+
+            touchY=y/limit;
+
+            knob.style.transform=
+                "translate("+
+                "calc(-50% + "+x+"px),"+
+                "calc(-50% + "+y+"px))";
+        }
+    );
+
+    function releaseStick(e){
+
+        if(
+            e.pointerId!==
+            touchPointer
+        )return;
+
+        touchPointer=null;
+
+        touchX=touchY=0;
+
+        stick.style.display="none";
+    }
+
+    area.addEventListener(
+        "pointerup",releaseStick
+    );
+
+    area.addEventListener(
+        "pointercancel",releaseStick
+    );
+
+    area.addEventListener(
+        "lostpointercapture",
+        releaseStick
+    );
+
+    document.addEventListener(
+
+        "contextmenu",e=>{
+
+            e.preventDefault();
+        }
+    );
+
+    document.addEventListener(
+
+        "visibilitychange",()=>{
+
+            if(
+                document.hidden&&
+                playing
+            ){
+
+                pause();
+            }
+        }
+    );
+}
+
+// =====================================================
+// РЕНДЕРИНГ
+// =====================================================
+
+function render(){
+
+    renderer.setRenderTarget(null);
+
+    renderer.clear(
+        true,true,true
+    );
+
+    // 1. Независимый звёздный фон
+
+    renderer.render(
+        skyScene,
+        skyCamera
+    );
+
+    renderer.clearDepth();
+
+    // 2. Все планеты и объекты мира
+
+    renderer.render(
+        scene,
+        camera
+    );
+
+    renderer.clearDepth();
+
+    // 3. Корабль или кабина
+
+    renderer.render(
+        shipScene,
+        shipCamera
+    );
+}
+
+// =====================================================
+// ОСНОВНОЙ ЦИКЛ
+// =====================================================
+
+let fpsTimer=0;
+
+let fpsFrames=0;
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const rawDelta=clock.getDelta();
+
+    const dt=Math.min(
+        rawDelta,.05
+    );
+
+    elapsed+=dt;
+
+    if(playing){
+
+        gameTime+=dt;
+
+        noticeTime=Math.max(
+            0,noticeTime-dt
+        );
+
+        scanTime=Math.max(
+            0,scanTime-dt
+        );
+
+        scanCooldown=Math.max(
+            0,scanCooldown-dt
+        );
+
+        jumpCooldown=Math.max(
+            0,jumpCooldown-dt
+        );
+
+        shieldDelay=Math.max(
+            0,shieldDelay-dt
+        );
+
+        damageFade=Math.max(
+            0,damageFade-dt*1.8
+        );
+
+        if(shieldDelay<=0){
+
+            shield=Math.min(
+                maxShield(),
+                shield+dt*5.5
+            );
+        }
+
+        updateOrbits(gameTime);
+
+        updateFlight(dt);
+
+        updateRocks(dt);
+
+        updateEnemies(dt);
+
+        updateWeapons(dt);
+
+        updateBeams(dt);
+
+        updateEffects(dt);
+
+        updatePickups(dt);
+    }
+
+    updateCamera(
+        playing?dt:0
+    );
+
+    updateMarkers();
+
+    updateHUD();
+
+    render();
+
+    fpsTimer+=rawDelta;
+
+    fpsFrames++;
+
+    if(fpsTimer>.5){
+
+        $("fps").textContent=
+            Math.round(
+                fpsFrames/fpsTimer
+            )+" FPS";
+
+        fpsTimer=0;
+
+        fpsFrames=0;
+    }
+}
+
+// =====================================================
+// АДАПТАЦИЯ ПОД РАЗМЕР ЭКРАНА
+// =====================================================
+
+function resize(){
+
+    const aspect=
+        innerWidth/innerHeight;
+
+    for(const cam of [
+
+        camera,
+
+        skyCamera,
+
+        shipCamera
+
+    ]){
+
+        cam.aspect=aspect;
+
+        cam.updateProjectionMatrix();
+    }
+
+    renderer.setSize(
+        innerWidth,innerHeight
+    );
+
+    gyroCalibrated=false;
+
+    if(
+        MOBILE&&
+        innerHeight>innerWidth&&
+        playing
+    ){
+
+        pause();
+    }
+}
+
+window.addEventListener(
+    "resize",resize
+);
+
+window.addEventListener(
+    "orientationchange",()=>{
+
+        setTimeout(resize,250);
+    }
+);
+
+renderer.domElement.addEventListener(
+
+    "webglcontextlost",e=>{
+
+        e.preventDefault();
+
+        pause();
+
+        $("status").textContent=
+            "Потерян контекст WebGL. Перезагрузите страницу.";
+    }
+);
+
+// =====================================================
+// SYSTEM ONLINE
+// =====================================================
+
+$("start").disabled=false;
+
+$("start").textContent=
+    "НАЧАТЬ ПОЛЁТ";
+
+$("status").textContent=
+
+    MOBILE?
+
+    (
+        window.isSecureContext?
+
+        "ANDROID / MOBILE · ДАТЧИКИ И СЕНСОРНОЕ УПРАВЛЕНИЕ":
+
+        "ДАТЧИКИ ТРЕБУЮТ HTTPS · ДОСТУПЕН ДЖОЙСТИК"
+    ):
+
+    "DESKTOP · WEBGL · SYSTEM ONLINE";
+
+console.log(
+    "%c NOVA 3.2 // SYSTEM ONLINE ",
+    "background:#04192b;"+
+    "color:#75efff;"+
+    "font-size:16px;"+
+    "padding:8px"
+);
+
+console.log(
+    "Device:",
+    MOBILE?"Mobile":"Desktop"
+);
+
+console.log(
+    "Render resolution:",
+    renderer.getPixelRatio()
+);
+
+console.log(
+    "Secure context:",
+    window.isSecureContext
+);
+
+resize();
+
+animate();
+
+</script>
+</body>
+</html>
