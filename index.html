@@ -82,6 +82,73 @@
     </div>
   </section>
 
+  <a href="./games/nova/" class="nova-launch">
+    <span class="nova-icon">◈</span>
+
+    <span>
+        NOVA
+        <small>EVENT HORIZON</small>
+    </span>
+
+    <span class="nova-arrow">→</span>
+</a>
+
+<style>
+.nova-launch{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+    padding:16px 28px;
+    border-radius:12px;
+    border:1px solid #58dfff88;
+    background:linear-gradient(
+        120deg,#041632,#113b60
+    );
+    color:#d5faff;
+    text-decoration:none;
+    font-family:Arial,sans-serif;
+    font-size:24px;
+    font-weight:900;
+    letter-spacing:6px;
+    box-shadow:0 0 25px #008aff25;
+    transition:.3s;
+}
+
+.nova-launch:hover{
+    transform:translateY(-4px);
+    border-color:#78efff;
+    box-shadow:
+        0 0 40px #008aff55,
+        inset 0 0 30px #008aff30;
+}
+
+.nova-launch small{
+    display:block;
+    margin-top:5px;
+    font-size:8px;
+    font-weight:400;
+    color:#85c8ef;
+    letter-spacing:3px;
+}
+
+.nova-icon{
+    color:#6aefff;
+    font-size:30px;
+    text-shadow:0 0 15px cyan;
+}
+
+.nova-arrow{
+    font-size:25px;
+    letter-spacing:0;
+    transition:.3s;
+}
+
+.nova-launch:hover .nova-arrow{
+    transform:translateX(5px);
+}
+</style>
+
   <div class="roulette-opener">
     <button class="button open-roulette-btn" id="openRouletteBtn">
       🎪 Открыть рулетку судьбы
